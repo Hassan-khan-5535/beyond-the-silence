@@ -17,7 +17,7 @@ Inspected on 2026-11-30 (Asia/Karachi) from `D:\BeyondTheSilence`. The workspace
 | Gradle | Unity’s bundled Gradle `9.3.1` launched on its JDK 17. Unity’s base template declares AGP `9.1.1`. Flutter’s wrapper is `9.3.1` and previously launched on JDK 25. Its project declares AGP `9.1.0` and Kotlin plugin `2.4.0` with Java and Kotlin output targeting JVM 17. A global Gradle executable was absent from PATH. |
 | Git | `2.52.0.windows.1`. The existing debug APK is ignored by Git. |
 | Unity CLI | Hub-installed CLI `1.0.1` runs via `%LOCALAPPDATA%\Unity\bin\unity.exe`. The command name `unity` was absent from PATH in the inspected shell. |
-| Live Unity Editor automation | The project did not include Unity Pipeline at the time of this audit. Unity CLI `status` returned no connected Editor endpoints. |
+| Live Unity Editor automation | The project did not include Unity Pipeline at the time of this audit. Unity CLI `status` returned no connected Editor endpoints. Editor batch mode was later used to verify Sandbox. |
 | Physical Android device | Host-side `adb devices -l` returned an empty list. Flutter Doctor listed Windows and two browsers only. |
 
 ## Recommended pins and compatibility
@@ -28,7 +28,7 @@ Inspected on 2026-11-30 (Asia/Karachi) from `D:\BeyondTheSilence`. The workspace
 
 ### URP baseline for this PC
 
-At the time of this audit, Android selected the Mobile quality level, which uses `Mobile_RPAsset.asset` and the Forward `Mobile_Renderer.asset`. The mobile renderer had no renderer features. The asset used render scale 0.8, HDR on, MSAA off, the SRP Batcher on, depth and opaque textures off, and one 1024-pixel main-light shadow cascade at 50 m. Additional-light and soft shadows were off.
+At the time of this audit, Android selected the Mobile quality level, which uses `Mobile_RPAsset.asset` and the Forward `Mobile_Renderer.asset`. The mobile renderer had no renderer features. The asset used render scale 0.8, HDR on, MSAA off, the SRP Batcher on, depth and opaque textures off, and one 1024-pixel main-light shadow cascade at 50 m. Additional-light and soft shadows were off. See [progress](../PROGRESS.md) for later changes to HDR and shadow distance.
 
 Keep Forward, render scale 0.8, the SRP Batcher, and the existing texture and antialiasing settings for the initial Android profile. Start with HDR off until a required effect justifies it. Test a 20–30 m shadow distance in interior scenes and keep one 1024-pixel cascade. Bake static lighting when practical and profile the cost of a real-time flashlight shadow separately. Test a 30 fps target on a physical device before raising quality. Use the Mobile profile for routine Editor previews and close memory-heavy applications before builds. The measured RAM headroom makes concurrent Unity, Gradle and an emulator a poor fit. These are proposed settings. [Unity 6.3 URP performance guidance](https://docs.unity.com/en-us/engine/6000.3/manual/render-pipelines/universal-render-pipeline/introduction/configure-for-better-performance)
 
@@ -77,7 +77,7 @@ try {
 git check-ignore -v flutter_app/build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-- **Tests at the time of the audit:** Flutter analysis passed with zero issues. The counter widget smoke test passed (1 of 1). Flutter Doctor passed Android tooling and flagged missing Visual Studio for Windows desktop builds.
+- **Tests at the time of the audit:** Flutter analysis passed with zero issues. The counter widget smoke test passed (1 of 1). Flutter Doctor passed Android tooling and flagged missing Visual Studio for Windows desktop builds. Current test results are in [progress](../PROGRESS.md).
 - **Existing build evidence:** The previous `flutter build apk --debug` succeeded and `apksigner` verified the artifact. The 143.52 MiB APK still exists at `flutter_app/build/app/outputs/flutter-apk/app-debug.apk` and Git ignores it. This audit reused that build evidence. The existing Unity Editor log shows successful script compilation and a loaded `SampleScene`. A Unity Android player build and a combined Unity–Flutter build remain unverified.
 
 ## Blockers and manual follow-up
@@ -85,7 +85,7 @@ git check-ignore -v flutter_app/build/app/outputs/flutter-apk/app-debug.apk
 | Gap | Manual step | Exact verification command |
 | --- | --- | --- |
 | ADB listed no Android device during the audit. Automated device tests require an authorized connection. | Enable Developer options and USB debugging on an arm64 Android phone. Connect it with a data cable, unlock it, and authorize the workstation when the phone asks. If Windows cannot see the interface, install the phone vendor’s ADB driver. [Android hardware setup](https://developer.android.com/studio/run/device) | `& $adb devices -l` must show a row in state `device`. Run `& $adb shell getprop ro.product.cpu.abilist` and confirm `arm64-v8a`, then run `flutter devices` from `flutter_app`. |
-| Live Unity Editor automation is optional for local development. | If a workflow needs it, configure Unity Pipeline and open `unity_game`. Editor batch mode is available for checks that do not require a live connection. [Unity CLI documentation](https://docs.unity.com/en-us/unity-cli) | Run `& $unityCli --version` and `& $unityCli status` from `unity_game`. Live Editor automation requires a reachable project endpoint. |
+| Live Unity Editor automation is optional for local development. | If a workflow needs it, configure Unity Pipeline and open `unity_game`. Editor batch mode covers the existing Sandbox verification. [Unity CLI documentation](https://docs.unity.com/en-us/unity-cli) | Run `& $unityCli --version` and `& $unityCli status` from `unity_game`. Live Editor automation requires a reachable project endpoint. |
 | Visual Studio is missing. Blocks Flutter Windows desktop builds only. | If a Windows desktop target is added, install Visual Studio with **Desktop development with C++** and the workload defaults. [Flutter Windows setup](https://docs.flutter.dev/platform-integration/windows/setup) | `flutter doctor -v` must show a passing Visual Studio check. |
 | Low available RAM and limited `C:` headroom. Limits concurrent builds and emulation. | Close idle memory-intensive apps before a build and prefer the physical phone over an emulator. Recheck disk headroom before adding SDK or asset packages. | `Get-CimInstance Win32_OperatingSystem \| Select-Object FreePhysicalMemory` and `[IO.DriveInfo]::GetDrives() \| Where-Object IsReady \| Select-Object Name,AvailableFreeSpace`. |
 
