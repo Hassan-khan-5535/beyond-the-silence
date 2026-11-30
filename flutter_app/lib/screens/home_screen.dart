@@ -25,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return switch (_lastLaunch) {
       null => 'Waiting for launch',
       GameLaunchResult.launched => 'Unity launched',
+      GameLaunchResult.returned => 'Returned from Unity',
       GameLaunchResult.unavailable => 'Unity integration is unavailable',
       GameLaunchResult.failed => 'Unity launch failed. Try again.',
     };

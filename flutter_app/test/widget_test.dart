@@ -1,12 +1,46 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_app/main.dart';
 import 'package:flutter_app/models/game_launch_result.dart';
+import 'package:flutter_app/services/android_sandbox_bridge.dart';
 import 'package:flutter_app/services/game_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('sends the Sandbox payload and displays the native return', (
+    tester,
+  ) async {
+    const channel = MethodChannel('com.beyondthesilence/sandbox');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final response = Completer<String>();
+    MethodCall? request;
+    messenger.setMockMethodCallHandler(channel, (call) {
+      request = call;
+      return response.future;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await tester.pumpWidget(
+      const BeyondTheSilenceApp(gameBridge: AndroidSandboxBridge()),
+    );
+    await tester.tap(find.text('Launch Unity'));
+    await tester.pump();
+
+    expect(request?.method, 'launch');
+    expect(jsonDecode(request!.arguments as String), {
+      'scene': 'Sandbox',
+      'message': 'Started from Flutter',
+    });
+    expect(find.text('Launching Unity…'), findsOneWidget);
+
+    response.complete('returned');
+    await tester.pumpAndSettle();
+    expect(find.text('Returned from Unity'), findsOneWidget);
+  });
+
   testWidgets('landscape shell reports that the placeholder is unavailable', (
     tester,
   ) async {

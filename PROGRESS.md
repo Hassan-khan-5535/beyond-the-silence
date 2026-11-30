@@ -1,12 +1,26 @@
 # Progress
 
+## 2026-12-01 — Android Unity library smoke test
+
+- Exported Sandbox as an ARM64 Unity Android library with Unity `6000.3.29f1` and assembled the AAR with `:unityLibrary:assembleRelease`. The Flutter host opens a full-screen Unity Activity in a separate process. The Kotlin channel hands over the start JSON when Unity signals readiness and returns the menu event to Flutter when Unity unloads. See [export and build instructions](docs/ANDROID_UNITY_LIBRARY.md).
+- `flutter analyze --no-pub` reported zero issues. `flutter test --no-pub` passed all five widget tests, including the JSON payload and return status test. `flutter build apk --debug --target-platform android-arm64 --no-pub` built the combined APK. The APK manifest reports ARM64 and minimum API 25.
+- Installed the combined APK with `adb install -r` on the Redmi Note 9S (Android 12, API 31). MIUI blocked ADB input injection, so the developer tapped **Launch Unity** and **Return to menu** on the phone. They confirmed that Sandbox displayed **Started from Flutter** and the Flutter home screen displayed **Returned from Unity**. ADB logs corroborated the Unity readiness signal, displayed JSON, and Flutter receipt of `return_to_menu`.
+- Checkpoint verification reran the documented Gradle AAR assembly against the existing export, Flutter analysis, all five widget tests, and the ARM64 debug APK build. All passed. The APK contained the Unity and Flutter native libraries, Sandbox scene data, and the dedicated Unity Activity. The export, APK, and build caches remain excluded by Git.
+- The smoke test covers one physical-device round trip. Standalone Unity Android execution, offline cold start, repeat launches, pause and resume, Android back navigation, and on-device performance profiling remain open under the [test plan](TEST_PLAN.md).
+
+## 2026-11-30 — Flutter deployment over Android USB
+
+- The developer connected a Redmi Note 9S (Android 12, API 31, ARM64) over USB debugging. Enabling **Install via USB** after signing into a Xiaomi account resolved the phone’s installation restriction. The developer confirmed that `flutter run` installed and launched the Flutter shell directly on the phone.
+- At that stage the shell used a placeholder bridge. The USB deployment checked only the Flutter shell.
+- Profile the combined build during a representative on-device session. Record frame timing against the provisional 30 fps target, peak memory, load times, and thermal behavior. Set acceptance budgets after profiling the vertical slice. See the [test plan](TEST_PLAN.md).
+
 ## 2026-11-30 — Unity Android and Flutter shell checkpoint
 
 Environment verification, repository setup, Unity Android configuration, and the Flutter Android shell are complete. Follow the dependency checks in [ROADMAP.md](ROADMAP.md) for subsequent work.
 
 - The pinned toolchains and repository foundation are in place. The Unity Android project has Bootstrap and Sandbox scenes, landscape settings, and a mobile URP profile. The recorded Android-target Editor compilation and Sandbox Play Mode smoke check passed.
 - The Flutter shell builds as an Android debug APK. At this checkpoint, `flutter analyze --no-pub` reported zero issues and `flutter test --no-pub` passed all four widget tests. The user installed and launched the debug APK on a physical Android phone and visually verified the landscape layout, dark interface, title, Launch Unity button, and status display.
-- Unity integration is unavailable because the Flutter bridge is a placeholder. The phone displayed the expected message. Launch button behavior and Unity integration have no physical-device test result.
+- At that checkpoint the Flutter bridge was a placeholder. The phone displayed the expected unavailable message during the visual check.
 - Remaining verification includes building and running a standalone Unity Android player, validating a combined Android build with a real bridge, and testing offline launch, pause, resume, back navigation, and return to Flutter on an authorized Android phone. For workstation-driven device tests, confirm `adb devices -l` lists the phone as `device`. Gameplay and chapter acceptance checks remain open and depend on the roadmap gates.
 - Unity's standalone Android identifier is still the template value, and the Flutter release configuration still uses debug signing. Those are release follow-ups.
 - The checkpoint audit confirmed Git excludes the APK, generated project files, caches, and checked credential paths. The Unity scene and folder metadata are included.

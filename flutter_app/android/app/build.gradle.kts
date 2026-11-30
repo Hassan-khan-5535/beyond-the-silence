@@ -14,6 +14,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        noCompress.addAll(listOf(".unity3d", ".ress", ".resource", ".obb", ".bundle", ".unityexp"))
+    }
+
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+
     defaultConfig {
         applicationId = "com.beyondthesilence.flutter_app"
         // Keep the shell minimum aligned with the Unity Android player.
@@ -44,4 +52,15 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+val sandboxLibrary = rootProject.file(
+    "../../unity_game/Builds/SandboxLibrary/unityLibrary/build/outputs/aar/unityLibrary-release.aar",
+)
+check(sandboxLibrary.isFile) {
+    "Sandbox library is missing. Export and assemble it using docs/ANDROID_UNITY_LIBRARY.md."
+}
+
+dependencies {
+    implementation(files(sandboxLibrary))
 }

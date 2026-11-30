@@ -1,1 +1,1 @@
-enum GameLaunchResult { launched, unavailable, failed }
+enum GameLaunchResult { launched, returned, unavailable, failed }

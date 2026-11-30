@@ -14,8 +14,8 @@ class AboutScreen extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: const Text(
-                'The shell works offline. Game launch will be available '
-                'once Unity is connected.',
+                'The shell works offline. Launch Unity to open the Sandbox '
+                'integration test.',
               ),
             ),
           ),

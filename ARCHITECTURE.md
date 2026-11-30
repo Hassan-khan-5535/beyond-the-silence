@@ -9,7 +9,7 @@
 | Unity URP | First-person controls, interaction, puzzles, enemies, survival systems, paranormal events, spatial audio, adaptive music, chapter scenes, and endings |
 | Local persistence | Flutter owns shell preferences. Unity owns save slots and gameplay progress. Unity returns only the save summaries and status the shell needs. |
 
-The current projects run separately. Evaluate an Android host embedding an exported Unity library at the integration milestone. Verify the combined Gradle build, ARM64 native packaging, application lifecycle, and memory use on a physical phone before depending on the bridge. The [environment report](docs/ENVIRONMENT.md) records the independently pinned toolchains.
+The Flutter Android host packages an exported ARM64 Unity library and opens Sandbox in a full-screen Activity in a separate process. The Kotlin channel delivers a start payload after Unity signals readiness and returns the menu result to Flutter. The combined debug APK passed one physical-device round trip. Offline launch, repeat launches, lifecycle behavior, and memory use still need device verification. [Android build and test instructions](docs/ANDROID_UNITY_LIBRARY.md) · [Pinned toolchains](docs/ENVIRONMENT.md)
 
 ## Unity modules
 

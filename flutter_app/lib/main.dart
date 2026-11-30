@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
+import 'services/android_sandbox_bridge.dart';
 import 'services/game_bridge.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const BeyondTheSilenceApp());
+  runApp(const BeyondTheSilenceApp(gameBridge: AndroidSandboxBridge()));
 }
 
 class BeyondTheSilenceApp extends StatelessWidget {
