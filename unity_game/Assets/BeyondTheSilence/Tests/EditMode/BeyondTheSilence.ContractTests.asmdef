@@ -1,0 +1,6 @@
+{
+  "name": "BeyondTheSilence.ContractTests",
+  "references": ["BeyondTheSilence.Contracts", "BeyondTheSilence.EditorValidation"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

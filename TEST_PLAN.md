@@ -1,5 +1,7 @@
 # Test plan
 
+Use the [local validation and build guide](docs/LOCAL_VERIFICATION.md) for commands, Editor alternatives, and the progress entry template.
+
 ## Verification by change type
 
 | Scope | Required checks |

@@ -3,6 +3,8 @@
     <application
         android:label="Beyond the Silence"
         android:name="${applicationName}"
+        android:dataExtractionRules="@xml/local_data_extraction_rules"
+        android:fullBackupContent="@xml/local_data_backup_rules"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

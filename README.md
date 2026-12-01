@@ -14,7 +14,7 @@ The repository contains a Unity URP Sandbox and a Flutter Android shell. The nat
 
 - [Development protocol](AGENTS.md) and [progress](PROGRESS.md)
 - [Game design](docs/GAME_DESIGN.md) and [architecture](ARCHITECTURE.md)
-- [Roadmap](ROADMAP.md) and [test plan](TEST_PLAN.md)
+- [Roadmap](ROADMAP.md), [test plan](TEST_PLAN.md), and [local validation and build guide](docs/LOCAL_VERIFICATION.md)
 - [Environment and pinned tools](docs/ENVIRONMENT.md), [Android Unity library build](docs/ANDROID_UNITY_LIBRARY.md), and [asset licenses](ASSET_LICENSES.md)
 
 Open `unity_game` with the Editor version in `unity_game/ProjectSettings/ProjectVersion.txt`. From `flutter_app`, run `flutter analyze` and `flutter test`. Export and assemble the Sandbox library before running `flutter build apk --debug --target-platform android-arm64`. Run device checks when ADB reports an authorized physical phone. [Android build instructions](docs/ANDROID_UNITY_LIBRARY.md)

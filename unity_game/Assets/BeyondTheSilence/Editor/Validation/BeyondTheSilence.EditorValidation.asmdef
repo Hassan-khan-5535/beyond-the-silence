@@ -1,0 +1,4 @@
+{
+  "name": "BeyondTheSilence.EditorValidation",
+  "includePlatforms": ["Editor"]
+}

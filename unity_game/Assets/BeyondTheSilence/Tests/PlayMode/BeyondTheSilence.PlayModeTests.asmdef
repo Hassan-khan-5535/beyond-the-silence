@@ -1,0 +1,4 @@
+{
+  "name": "BeyondTheSilence.PlayModeTests",
+  "optionalUnityReferences": ["TestAssemblies"]
+}

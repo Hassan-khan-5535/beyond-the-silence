@@ -1,0 +1,178 @@
+{
+  "cases": [
+    {
+      "model": "settings",
+      "name": "valid settings",
+      "valid": true,
+      "wire": "{\"version\":1,\"audioEnabled\":false,\"difficulty\":\"survival\"}"
+    },
+    {
+      "model": "settings",
+      "name": "unknown fields",
+      "valid": true,
+      "wire": "{\"version\":1,\"audioEnabled\":false,\"difficulty\":\"survival\",\"new.field\":{\"ignored\":1}}"
+    },
+    {
+      "model": "settings",
+      "name": "missing audio",
+      "valid": false,
+      "wire": "{\"version\":1,\"difficulty\":\"survival\"}"
+    },
+    {
+      "model": "settings",
+      "name": "wrong audio type",
+      "valid": false,
+      "wire": "{\"version\":1,\"audioEnabled\":\"false\",\"difficulty\":\"survival\"}"
+    },
+    {
+      "model": "settings",
+      "name": "unknown difficulty",
+      "valid": false,
+      "wire": "{\"version\":1,\"audioEnabled\":false,\"difficulty\":\"impossible\"}"
+    },
+    {
+      "model": "settings",
+      "name": "unsupported version",
+      "valid": false,
+      "wire": "{\"version\":2,\"audioEnabled\":false,\"difficulty\":\"survival\"}"
+    },
+    {
+      "model": "progress",
+      "name": "valid summary",
+      "valid": true,
+      "wire": "{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}"
+    },
+    {
+      "model": "progress",
+      "name": "empty summary",
+      "valid": true,
+      "wire": "{\"version\":1,\"revision\":0,\"completedChapters\":[],\"lastRunId\":null}"
+    },
+    {
+      "model": "progress",
+      "name": "unknown fields",
+      "valid": true,
+      "wire": "{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\",\"debugOnly\":true}"
+    },
+    {
+      "model": "progress",
+      "name": "missing nullable run ID",
+      "valid": false,
+      "wire": "{\"version\":1,\"revision\":0,\"completedChapters\":[]}"
+    },
+    {
+      "model": "progress",
+      "name": "invalid run ID",
+      "valid": false,
+      "wire": "{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"A36D2431-1F6F-4B63-B765-76AD9182A9A1\"}"
+    },
+    {
+      "model": "progress",
+      "name": "unknown chapter",
+      "valid": false,
+      "wire": "{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_07\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}"
+    },
+    {
+      "model": "progress",
+      "name": "duplicate chapter",
+      "valid": false,
+      "wire": "{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_01\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}"
+    },
+    {
+      "model": "progress",
+      "name": "fractional revision",
+      "valid": false,
+      "wire": "{\"version\":1,\"revision\":1.25,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}"
+    },
+    {
+      "model": "progress",
+      "name": "unsafe revision",
+      "valid": false,
+      "wire": "{\"version\":1,\"revision\":9007199254740992,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}"
+    },
+    {
+      "model": "progress",
+      "name": "unsupported version",
+      "valid": false,
+      "wire": "{\"version\":2,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}"
+    },
+    {
+      "model": "bridge",
+      "name": "ready with typed summary",
+      "valid": true,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\",\"progressSummary\":{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}}}"
+    },
+    {
+      "model": "bridge",
+      "name": "ready with empty summary",
+      "valid": true,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\",\"progressSummary\":{\"version\":1,\"revision\":0,\"completedChapters\":[],\"lastRunId\":null}}}"
+    },
+    {
+      "model": "bridge",
+      "name": "legacy ready",
+      "valid": true,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\"}}"
+    },
+    {
+      "model": "bridge",
+      "name": "unknown fields",
+      "valid": true,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\",\"progressSummary\":{\"version\":1,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\",\"extra\":true},\"future\":[]},\"futureRoot\":\"ignored\"}"
+    },
+    {
+      "model": "bridge",
+      "name": "typed settings",
+      "valid": true,
+      "wire": "{\"version\":1,\"requestId\":\"flutter_1\",\"type\":\"applySettings\",\"payload\":{\"audio\":\"off\",\"settings\":{\"version\":1,\"audioEnabled\":false,\"difficulty\":\"survival\"}}}"
+    },
+    {
+      "model": "bridge",
+      "name": "conflicting audio settings",
+      "valid": false,
+      "wire": "{\"version\":1,\"requestId\":\"flutter_1\",\"type\":\"applySettings\",\"payload\":{\"audio\":\"off\",\"settings\":{\"version\":1,\"audioEnabled\":true,\"difficulty\":\"survival\"}}}"
+    },
+    {
+      "model": "bridge",
+      "name": "invalid nested settings",
+      "valid": false,
+      "wire": "{\"version\":1,\"requestId\":\"flutter_1\",\"type\":\"applySettings\",\"payload\":{\"audio\":\"off\",\"settings\":{\"version\":1,\"audioEnabled\":false}}}"
+    },
+    {
+      "model": "bridge",
+      "name": "unsupported nested version",
+      "valid": false,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\",\"progressSummary\":{\"version\":2,\"revision\":42,\"completedChapters\":[\"chapter_01\",\"chapter_03\"],\"lastRunId\":\"a36d2431-1f6f-4b63-b765-76ad9182a9a1\"}}}"
+    },
+    {
+      "model": "bridge",
+      "name": "unsupported envelope version",
+      "valid": false,
+      "wire": "{\"version\":2,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\"}}"
+    },
+    {
+      "model": "bridge",
+      "name": "missing request ID",
+      "valid": false,
+      "wire": "{\"version\":1,\"type\":\"ready\",\"payload\":{\"scene\":\"Sandbox\"}}"
+    },
+    {
+      "model": "bridge",
+      "name": "unknown type",
+      "valid": false,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"100\",\"payload\":{\"scene\":\"Sandbox\"}}"
+    },
+    {
+      "model": "bridge",
+      "name": "object expected",
+      "valid": false,
+      "wire": "{\"version\":1,\"requestId\":\"unity_1\",\"type\":\"ready\",\"payload\":[]}"
+    },
+    {
+      "model": "bridge",
+      "name": "malformed JSON",
+      "valid": false,
+      "wire": "{\"version\":1,"
+    }
+  ]
+}

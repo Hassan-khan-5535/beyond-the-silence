@@ -6,7 +6,9 @@ import 'services/game_bridge.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const BeyondTheSilenceApp(gameBridge: AndroidSandboxBridge()));
+  runApp(
+    BeyondTheSilenceApp(gameBridge: AndroidSandboxBridge.withLocalStorage()),
+  );
 }
 
 class BeyondTheSilenceApp extends StatelessWidget {

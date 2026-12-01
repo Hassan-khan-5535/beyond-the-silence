@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="bridge-data" />
+    <exclude domain="external" path="campaign" />
+    <exclude domain="external" path="runs" />
+</full-backup-content>

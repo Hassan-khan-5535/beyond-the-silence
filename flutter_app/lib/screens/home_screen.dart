@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/game_launch_result.dart';
+import '../services/android_sandbox_bridge.dart';
 import '../services/game_bridge.dart';
 import '../widgets/launch_status.dart';
 import 'about_screen.dart';
+import 'bridge_debug_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.gameBridge});
@@ -54,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bridge = widget.gameBridge;
     final title = Text(
       'Beyond the Silence',
       style: Theme.of(context).textTheme.displaySmall,
@@ -75,6 +79,17 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: const Text('About'),
         ),
+        if (kDebugMode && bridge is AndroidSandboxBridge)
+          TextButton(
+            onPressed: _launching
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BridgeDebugScreen(bridge: bridge),
+                    ),
+                  ),
+            child: const Text('Bridge diagnostics'),
+          ),
       ],
     );
 

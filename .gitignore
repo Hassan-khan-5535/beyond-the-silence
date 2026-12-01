@@ -1,5 +1,9 @@
 # Private local notes
 /.private/
+/.codex/
+codex-snapshot*
+codex_snapshot*
+rollout-*.jsonl
 
 # Unity caches, local editor settings, and build output
 /unity_game/[Ll]ibrary/
