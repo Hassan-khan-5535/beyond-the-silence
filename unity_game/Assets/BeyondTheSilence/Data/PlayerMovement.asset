@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7259b950b9e5914ebb0b817a7a1c312, type: 3}
+  m_Name: PlayerMovement
+  m_EditorClassIdentifier: BeyondTheSilence.Player::BeyondTheSilence.Player.PlayerMovementSettings
+  walkSpeed: 2.8
+  sprintSpeed: 5
+  crouchSpeed: 1.4
+  gravity: 20
+  terminalFallSpeed: 28
+  radius: 0.32
+  standingHeight: 1.8
+  crouchingHeight: 1.1
+  crouchDuration: 0.22
+  stepOffset: 0.28
+  slopeLimit: 45
+  skinWidth: 0.04
+  footstepSpacing: 1.2

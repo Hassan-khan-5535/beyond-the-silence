@@ -1,7 +1,6 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using BeyondTheSilence.Input;
 
 namespace BeyondTheSilence
 {
@@ -28,14 +27,14 @@ namespace BeyondTheSilence
         {
             var overlay = new GameObject("Sandbox bridge UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             overlay.transform.SetParent(transform, false);
-            overlay.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var canvas = overlay.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
             var scaler = overlay.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960, 540);
 
-            var input = new GameObject("Sandbox bridge input", typeof(EventSystem));
-            input.transform.SetParent(transform, false);
-            input.AddComponent<InputSystemUIInputModule>();
+            SandboxInputDemo.EnsureEventSystem(transform);
 
             var panel = AddImage(overlay.transform, "Payload panel", new Vector2(0.12f, 0.50f),
                 new Vector2(0.88f, 0.90f), new Color(0.06f, 0.08f, 0.10f, 0.95f));

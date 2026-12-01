@@ -1,8 +1,8 @@
 # Beyond the Silence
 
-Beyond the Silence is an Android-first, offline 3D first-person psychological survival horror game. The six-chapter story follows a former emergency dispatcher through an abandoned evacuation network as she searches for her missing sister and uncovers why the town went silent.
+Beyond the Silence is an Android-first, offline 3D first-person psychological horror game. The initial release, **The Forgotten House**, is a complete 10–15 minute escape from an abandoned house, with three connected puzzles and one supernatural pursuer.
 
-The repository contains a Unity URP Sandbox and a Flutter Android shell. The native bridge opens Sandbox and returns to Flutter. Gameplay and the six chapters are planned.
+The repository contains a Unity URP Sandbox with tested mobile input and player movement, a Flutter Android shell, a versioned Flutter–Unity bridge, campaign contracts, and a project validator. The native bridge currently opens Sandbox and returns to Flutter. The house chapter is in planning, with stable 30 FPS on the Redmi Note 9S as the launch target. [Initial release design](docs/GAME_DESIGN.md) · [Future expansion](docs/FUTURE_EXPANSION.md)
 
 | Path | Purpose |
 | --- | --- |

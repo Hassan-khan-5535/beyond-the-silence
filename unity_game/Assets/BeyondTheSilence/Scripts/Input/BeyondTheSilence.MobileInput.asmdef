@@ -1,0 +1,4 @@
+{
+  "name": "BeyondTheSilence.MobileInput",
+  "references": ["Unity.InputSystem", "UnityEngine.UI"]
+}

@@ -1,4 +1,5 @@
 {
   "name": "BeyondTheSilence.PlayModeTests",
+  "references": ["BeyondTheSilence.MobileInput", "BeyondTheSilence.Player", "Unity.InputSystem", "UnityEngine.UI"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

@@ -1,32 +1,20 @@
 # Game design
 
-## Premise
+## The Forgotten House
 
-Mara Vale, a former emergency dispatcher, returns to the evacuated coastal town of Greyhaven after a disconnected receiver plays a new recording in her missing sister Iona’s voice. During the evacuation, Mara relayed a shelter order after the line went quiet. The recording points to the public-address network that carried the order and to people who were still inside when it was sent. As Mara retraces the calls, the network repeats voices from the evacuation and begins to use hers.
+The initial release is one complete abandoned-house chapter for Android, playable offline in approximately 10–15 minutes. The player explores in first person, solves three connected environmental puzzles, and escapes. Each solution provides access, an item, or information needed for the next step. Opening the exit and leaving the house completes the chapter.
 
-This is the proposed story baseline for the six original environments. Android is the first platform. The complete story, puzzles, saves, settings, and endings work offline.
+## Player and threat
 
-## Player experience
+- Use the existing touch input and player movement for the first-person view, walking, sprinting, and crouching. Add a flashlight for exploration, an inventory for puzzle items, health for damage and death, and stamina for sustained sprinting.
+- Give one supernatural enemy a readable chase and a way for the player to break pursuit by hiding. Provide reachable hiding spots and clear feedback when the threat has passed.
+- Vary selected horror events and jump scares with authored triggers, cooldowns, and safe zones. Keep required clues, hiding routes, and the escape objective available across event variations.
+- Build a tension cycle with realistic spatial sound effects, environmental ambience, a heartbeat cue, and adaptive background music that follows exploration, threat, and recovery. Provide captions or visual equivalents for sounds needed to play.
 
-Explore in first person, listen for threats and clues, solve environmental puzzles, manage light and supplies, and choose whether to hide, retreat, or push forward. Enemies respond to sound, light, and line of sight with readable cues. Dynamic paranormal events and randomized scares vary timing and placement within authored limits. Required clues, puzzle solutions, and safe routes remain reachable. Use spatial audio for direction and adaptive music for tension. Provide captions and visual equivalents for gameplay-critical sounds.
+## Presentation and recovery
 
-Build tension through silence and anticipation, then give players time to recover. Offer touch control sensitivity, separate audio levels, captions, and a reduced-intensity option for flashes and camera effects. Keep a stable checkpoint before major encounters and puzzle sequences.
+- Build a coherent house from realistic 3D models and textures optimized for Android. Reuse rooms, props, materials, and textures where appropriate. Profile representative rooms, chase routes, flashlight use, and scares against the stable 30 FPS target on the Redmi Note 9S.
+- Save at authored checkpoints so the player can resume, retry after death, and complete the escape. Restore the puzzle items, solved state, and player state required to continue.
+- Present a polished Flutter main menu with Start, Continue when a checkpoint exists, and essential settings for audio, look sensitivity, and captions. Use the existing bridge for launch, settings, and return to menu.
 
-## Six chapters
-
-| Chapter and environment | Story and objective | Gameplay introduced or extended |
-| --- | --- | --- |
-| 1. Dead Air — Greyhaven Dispatch | Mara follows Iona’s call to her old desk, restores a receiver, and finds that a shelter order was sent after the station closed. A route map points to the evacuation wing. | Movement, interaction, flashlight, checkpoint, and a radio tuning puzzle |
-| 2. Ward B — evacuation hospital | Triage records show Iona reached the hospital and redirected survivors. Mara reconstructs the route while a former orderly follows sounds through the wards. | Sound-based stealth, hiding, limited supplies, and an environmental record puzzle |
-| 3. Under the Tide — stormwater tunnels | A maintenance recording shows the evacuation route was sealed while people were inside. Mara opens a service gate to reach the transmitter uplink. | Route planning, pump controls, and paranormal events with bounded variations |
-| 4. Echo Station — coastal relay tower | Mara compares tapes and learns the network can splice voices into new instructions. Iona left a real transmission key among the imitations. | Directional cues with captions, signal routing, and a bounded enemy encounter |
-| 5. The Quiet House — cliffside shelter | Mara finds Iona’s testimony and evidence that the shelter is still occupied. She restores an exit and decides what evidence to carry to the broadcast vault. | Survival pressure, optional evidence, and a choice recorded in the save |
-| 6. Last Transmission — broadcast vault | Mara reaches the source, opens the final evacuation route, and decides what goes out over the network. The station tries to repeat the original order in her voice. | Final routing puzzle, ending selection, and a replayable ending checkpoint |
-
-## Endings
-
-- **Witness:** Send the verified testimony after securing the exit and recovering the required evidence. The town hears what happened.
-- **Blackout:** Shut the network down. The voices stop and the evidence remains local.
-- **Echo:** Retransmit the unverified order. The network sends Mara’s voice back into the town.
-
-The final choice and recorded evidence determine the outcome. Missing optional evidence changes the available choices while the main story stays completable. Random scares and encounter timing cannot change ending eligibility.
+The remaining five chapters, branching endings, and advanced systems are deferred. [Original Greyhaven vision and future expansion](FUTURE_EXPANSION.md) · [Delivery roadmap](../ROADMAP.md)

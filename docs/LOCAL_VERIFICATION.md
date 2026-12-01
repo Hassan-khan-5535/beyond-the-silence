@@ -42,6 +42,24 @@ foreach ($mode in 'EditMode', 'PlayMode') {
 
 Check the validator success message and each XML file's result and test count. If batch mode cannot start because of licensing, graphics, or workstation limits, use the Editor menus above. Use the visual check for rendered output since the batch commands use a null graphics device. Record the actual check and outcome in each case.
 
+### Sandbox input smoke test
+
+Open Sandbox and enter Play Mode. Use **WASD** for movement, drag the mouse while holding its right button to look, and hold **Left Shift** to sprint. **Left Ctrl**, **E**, **F**, **Tab**, and **Esc** produce Crouch, Interact, Flashlight, Inventory, and Pause presses. Pause switches to Resume and clears movement and sprint. Release held inputs before pressing again after focus or pause changes. The readout shows movement, current and last look displacement, held Sprint, and the latest tap. Keyboard and mouse fallback is enabled for this scene in the Editor.
+
+For a phone check, select Android in **File → Build Profiles** and use **Build and Run** on an authorized ARM64 phone. Keep Sandbox in the selected profile's scene list and open it directly by using a local profile scene list override containing only Sandbox. Drag the left joystick and right look area simultaneously, then release them separately. Current look returns to zero when the drag stops. Hold Sprint and tap the other buttons. Press Pause while holding movement, resume, and verify a fresh touch is required. Repeat after going Home and resuming through Recents. Check that every target fits the screen cutout in landscape and that touches beginning on buttons do not move the look area. Keep generated APKs under `unity_game/Builds/`.
+
+### Sandbox player movement smoke test
+
+In Sandbox Play Mode, the player camera faces the movement course. Move with the joystick or **WASD**, hold Sprint or **Left Shift**, and tap Crouch or **Left Ctrl** to toggle posture. Walk and sprint into the center wall, follow the walkable ramp on the left to its landing, and try the steeper ramp beside it. Walk up the four steps to the right of the wall. At the far-right canopy, approach standing, crouch to pass underneath, and try to stand. The capsule should stay crouched until it clears the canopy and receives a fresh stand press. Pause while moving or resizing, then resume and verify movement waits for fresh input. To inspect the course from above, use the Scene view or the inactive Sandbox Overview camera. Keep only one active AudioListener.
+
+To reuse the player, place `Assets/BeyondTheSilence/Prefabs/PlayerController.prefab` at floor level with an upright, unit-scale root. Assign the scene's `MobileInputController` on the prefab instance. Tune speeds, gravity, capsule dimensions, slope limit, step offset, and footstep spacing in `Assets/BeyondTheSilence/Data/PlayerMovement.asset` or assign a separate settings asset. The motor publishes `Footstep` and `MovementNoise` events with position, gait, and noise strength after grounded movement. The Play Mode suite drives the same Gameplay actions against the authored course.
+
+### Sandbox first-person camera smoke test
+
+Drag the right look area on the phone or hold the right mouse button and move the mouse in Editor Play Mode. Complete a full turn, sweep up and down to both pitch stops, and move with the joystick or **WASD** while looking. Release both controls and verify the view holds steady. Confirm that crouching lowers the view. Pause and resume, then try Home and Recents on the phone. Movement and look should wait for fresh input. Check that the controls fit within the safe area in landscape.
+
+The First Person Camera child exposes sensitivity, vertical field of view, pitch limit, and optional head bob. It defaults to a 65° vertical field of view, ±80° of pitch, and head bob disabled. Use the existing standalone Android procedure for the device check and keep the phone APK under `unity_game/Builds/`.
+
 ## Flutter shell
 
 ```powershell
