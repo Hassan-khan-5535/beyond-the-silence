@@ -10,6 +10,9 @@ namespace BeyondTheSilence.Player
     {
         private PlayerInteraction interaction;
         [SerializeField] private SlidingDoor objectiveDoor;
+        [SerializeField] private string objectivePending = "Open the service shutter";
+        [SerializeField] private string objectiveOpened = "Service shutter open";
+        [SerializeField] private HouseObjectives house;
         private PlayerVitals vitals;
         private FirstPersonCamera rig;
         private MobileInputController input;
@@ -20,6 +23,7 @@ namespace BeyondTheSilence.Player
         private Vector3Int lastPercent = new(-1, -1, -1);
         private bool lastDoorOpen;
         private bool lastBeamOn;
+        private string lastObjective;
         public event System.Action ReturnToMenuRequested;
 
         private Text crosshair;
@@ -77,26 +81,30 @@ namespace BeyondTheSilence.Player
             var percent = new Vector3Int(Mathf.CeilToInt(vitals.Health), Mathf.CeilToInt(vitals.Stamina),
                 Mathf.CeilToInt(lamp.Charge * 100f));
             bool open = objectiveDoor != null && objectiveDoor.IsOpen;
-            if (percent == lastPercent && open == lastDoorOpen && lamp.IsOn == lastBeamOn)
+            string objective = vitals.IsDead ? "You died" : house != null ? house.Objective
+                : open ? objectiveOpened : objectivePending;
+            if (percent == lastPercent && open == lastDoorOpen && lamp.IsOn == lastBeamOn && objective == lastObjective)
                 return;
             lastPercent = percent;
             lastDoorOpen = open;
             lastBeamOn = lamp.IsOn;
-            string objective = vitals.IsDead ? "You died" : open ? "Service shutter open" : "Open the service shutter";
+            lastObjective = objective;
             string battery = percent.z == 0 ? "Reserve" : $"{percent.z}%";
-            status.text = $"{objective}\nHealth {percent.x}   Stamina {percent.y}\nFlashlight {(lamp.IsOn ? "on" : "off")}   Battery {battery}";
+            string lightStatus = lamp.IsAvailable ? $"Flashlight {(lamp.IsOn ? "on" : "off")}   Battery {battery}" : "Flashlight missing";
+            status.text = $"{objective}\nHealth {percent.x}   Stamina {percent.y}\n{lightStatus}";
         }
 
         private void LateUpdate()
         {
             UpdateStatus();
-            pauseOptions.SetActive(input.IsPaused);
+            pauseOptions.SetActive(input.IsPaused && (house == null || !house.Completed));
             if (input.IsPaused)
             {
                 motionLabel.text = rig.ReducedMotion ? "Reduced motion on" : "Reduced motion off";
                 menuButton.interactable = ReturnToMenuRequested != null;
             }
-            bool visible = interaction != null && interaction.isActiveAndEnabled && interaction.Available;
+            bool visible = interaction != null && interaction.isActiveAndEnabled && interaction.Available
+                && !interaction.WorldInteractionBlocked;
             bool reading = visible && interaction.PanelText != null;
             backdrop.SetActive(reading);
             crosshair.enabled = visible && !reading;

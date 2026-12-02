@@ -14,6 +14,7 @@ namespace BeyondTheSilence.Player
         public string PanelText { get; private set; }
         public bool InventoryOpen { get; private set; }
         public bool Available { get; private set; }
+        public bool WorldInteractionBlocked { get; set; }
 
         public CameraFlashlight Flashlight { get; private set; }
 
@@ -29,7 +30,7 @@ namespace BeyondTheSilence.Player
             Available = player != null && player.isActiveAndEnabled && input != null && input.isActiveAndEnabled
                 && !input.IsPaused && Time.timeScale > 0 && (input.Pressed & InputPress.Pause) == 0;
             Hint = null;
-            if (!Available)
+            if (!Available || WorldInteractionBlocked)
                 return;
 
             if ((input.Pressed & InputPress.Inventory) != 0)

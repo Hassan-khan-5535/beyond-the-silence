@@ -12,6 +12,14 @@ namespace BeyondTheSilence.Player
         private Light beam;
         public float Charge { get; private set; } = 1f;
         public bool IsOn => beam.enabled;
+        public bool IsAvailable { get; private set; } = true;
+
+        public void SetAvailable(bool available)
+        {
+            IsAvailable = available;
+            if (!available)
+                beam.enabled = false;
+        }
 
         private void Awake()
         {
@@ -22,7 +30,7 @@ namespace BeyondTheSilence.Player
         private void LateUpdate()
         {
             var input = player.Input;
-            if (!player.isActiveAndEnabled || input == null || !input.isActiveAndEnabled ||
+            if (!IsAvailable || !player.isActiveAndEnabled || input == null || !input.isActiveAndEnabled ||
                 input.IsPaused || Time.timeScale <= 0f)
                 return;
             if ((input.Pressed & InputPress.Flashlight) != 0)

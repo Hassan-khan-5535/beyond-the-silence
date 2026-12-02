@@ -7,13 +7,18 @@ namespace BeyondTheSilence.Player
     {
         [SerializeField] private string requiredKeyId;
         [SerializeField] private string lockedHint = "Locked";
+        [SerializeField] private HouseObjectives powerGate;
+        [SerializeField] private HouseObjectives keypadGate;
         public bool IsOpen { get; private set; }
 
         private bool CanOpen(QuestInventory inventory) =>
-            string.IsNullOrEmpty(requiredKeyId) || inventory.Contains(requiredKeyId);
+            (powerGate == null || powerGate.PowerRestored)
+            && (keypadGate == null || keypadGate.ExitUnlocked)
+            && (string.IsNullOrEmpty(requiredKeyId) || inventory.Contains(requiredKeyId));
 
         public override string Hint(PlayerInteraction user) =>
-            IsOpen ? "Door open" : CanOpen(user.Inventory) ? "Open door" : lockedHint;
+            IsOpen ? "Door open" : powerGate != null && !powerGate.PowerRestored ? "Restore power first"
+            : CanOpen(user.Inventory) ? "Open door" : lockedHint;
 
         public override string Use(PlayerInteraction user)
         {

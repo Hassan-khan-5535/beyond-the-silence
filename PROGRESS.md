@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-12-03 — Playable house checkpoint
+
+- Reviewed the house scene and baked navigation, seeded placement and puzzle progression, keypad and escape sequence, and their accompanying tests and Unity metadata. The checkpoint reuses the recorded Editor suites, Redmi Note 9S walkthrough, and short frame-rate samples below.
+- The standalone walkthrough verifies the current escape route and restart. The 10–15 minute release pacing target, sustained performance, checkpoint recovery, physical damage and death, and the combined app's offline launch and menu round trip remain pending.
+
+## 2026-12-03 — The Forgotten House standalone Android walkthrough
+
+- Built the standalone development APK with Unity 6000.3.29f1 and packaged `Chapter01_House` as its launch scene. Pre-build project validation passed. The APK targets ARM64 only, with minimum API 25 and target API 36. ADB installed it alongside Sandbox on the Redmi Note 9S running Android 12. The installed APK matched the local SHA-256 `2f5aea715f143e1f7b7a05983aea3db52767eae0f341382576d098406f73e725`. The first cold launch reported 903 ms to the Android activity.
+- Reused 23/23 Play Mode, 34/34 Edit Mode, and the previously recorded seeded Editor runs. No test suite was rerun for the device walkthrough.
+- The tester reported a first-time completion screen time of about **4 minutes and a few seconds**. This is a human walkthrough of the current standalone greybox. The scripted Editor routes below took 25.9–38.1 seconds. The current human run was shorter than the 10–15 minute release target.
+- On the Redmi, the tester passed room exploration, both directions on the stairs, wall collision, simultaneous movement and look, and HUD readability. The tester found and used the flashlight, collected the placed fuse and key, restored power, opened the basement, read the diary, entered the clue on the readable and responsive keypad, and escaped to the completion screen.
+- Restart returned the tester to the entrance with the initial flashlight objective and an empty inventory. The tester confirmed that pickup placements changed on the fresh run.
+- Two short Vulkan presentation samples from the Unity SurfaceView each averaged 29.9 FPS over 4.18 seconds. Median frame intervals were 33.4 ms, p95 was 33.8–33.9 ms, and the longest interval was 50.4 ms. Android reported approximately 261 MiB PSS near launch and 304 MiB after the run. Thermal status was 0 at both spot checks. The tester reported smooth controls. Sustained release performance remains pending.
+- The app kept the same process through the walkthrough. The captured logs showed Android timer-slack permission and graphics-surface messages, with no matching Unity error, Editor Input System assertion, crash, or ANR. Host storage after the build was **8.95 GiB free on C:** and **14.71 GiB free on D:**.
+
+## 2026-12-03 — The Forgotten House objective sequence
+
+- Added the entrance flashlight, seeded key and fuse placements, hall fuse box, powered basement lock, readable basement diary, and front exit keypad. The exit opens with the diary code and completes the run when the player reaches the landing. The completion screen displays elapsed time and offers a fresh restart. [Floor plan and objective route](docs/HOUSE_GREYBOX.md)
+- Unity 6000.3.29f1 with the Android target passed **23/23 Play Mode** checks, **34/34 Edit Mode** checks, and project validation with zero issues. The three full runs rejected an incorrect keypad code, retained all four essential items, and reached the exit. Across the runs, both pickups appeared at every candidate site. The checks also exercised keypad touch, pause and resume, and restart state.
+- Scripted simulation time was **38.1 s** for seed **5** (kitchen key, bathroom fuse), **29.2 s** for seed **42** (bathroom key, living room fuse), and **25.9 s** for seed **1337** (living room key, kitchen fuse). These are known routes. Room dimensions were kept for this milestone. See the standalone Android walkthrough above for the later human timing.
+- The expanded Play Mode run initially passed 22/23. Disconnecting the simulated touchscreen reset the keyboard input, so the traversal test needed a neutral frame before walking. The corrected run passed all checks. The known Input System assertion still appeared during Editor teardown.
+
+## 2026-12-03 — The Forgotten House greybox
+
+- Added `Chapter01_House` with a safe entrance spawn, living room, kitchen, hallway, bedroom, bathroom, and a small basement reached by twelve steps. Reused the existing player prefab, interaction system and mobile HUD. The two-metre doorways, guarded exit landing and looping living room and kitchen route use simple colliders. [Floor plan and access graph](docs/HOUSE_GREYBOX.md)
+- Placed a keyed basement door, fuse box fixture, readable diary, front exit, two hiding anchors and three key candidate anchors with stable IDs. The greybox key is fixed in the living room. Baked the chase loop, basement stairs and landing with the existing AI Navigation package.
+- Unity 6000.3.29f1 with the Android target passed **21/21 Play Mode** checks and **34/34 Edit Mode** checks. Play Mode walked every room, both hiding anchors, all key sites, both ways on the stairs and through the exit. It checked door and wall collision, the landing guard, chase-loop paths, and simultaneous simulated touch movement and look with pause clearing. All 18 Sandbox regressions passed.
+- `ProjectValidator.RunBatch` passed with zero issues. The first Play Mode run passed 19/21. One route waypoint ran into the key collider and one fixture teardown attempted to restore an unavailable Input System settings object. Both tests passed on rerun after correcting the approach path and guarding restoration. The known Input System assertion still appeared during Editor teardown.
+- The subsequent objective milestone wired the fuse box and exit threshold. The standalone Android walkthrough above records packaging, physical-device controls, and preliminary performance. The hiding anchors remain scene markers.
+
 ## 2026-12-03 — Interaction and survival checkpoint
 
 - Reviewed the Sandbox interaction, quest inventory, flashlight, player vitals, and survival HUD changes with their Unity metadata, tests, and verification guide. Reused the recorded Android-target Play Mode and Edit Mode suites, rendered reserve-beam check, project validator, and Redmi Note 9S smoke test below.
