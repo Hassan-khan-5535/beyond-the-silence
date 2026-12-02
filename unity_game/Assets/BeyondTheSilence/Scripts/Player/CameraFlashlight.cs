@@ -1,0 +1,54 @@
+using BeyondTheSilence.Input;
+using UnityEngine;
+
+namespace BeyondTheSilence.Player
+{
+    [RequireComponent(typeof(Light))]
+    [DefaultExecutionOrder(108)]
+    public sealed class CameraFlashlight : MonoBehaviour
+    {
+        [SerializeField, Min(1f)] private float batterySeconds = 120f;
+        private PlayerController player;
+        private Light beam;
+        public float Charge { get; private set; } = 1f;
+        public bool IsOn => beam.enabled;
+
+        private void Awake()
+        {
+            beam = GetComponent<Light>();
+            player = GetComponentInParent<PlayerController>();
+        }
+
+        private void LateUpdate()
+        {
+            var input = player.Input;
+            if (!player.isActiveAndEnabled || input == null || !input.isActiveAndEnabled ||
+                input.IsPaused || Time.timeScale <= 0f)
+                return;
+            if ((input.Pressed & InputPress.Flashlight) != 0)
+                beam.enabled = !beam.enabled;
+            if (beam.enabled && Charge > 0f)
+            {
+                Charge = Mathf.Max(0f, Charge - Time.deltaTime / batterySeconds);
+                if (Charge == 0f)
+                    SetOutput();
+            }
+        }
+
+        public bool ReplaceBattery()
+        {
+            if (Charge >= 1f)
+                return false;
+            Charge = 1f;
+            SetOutput();
+            return true;
+        }
+
+        private void SetOutput()
+        {
+            // Reserve power always illuminates beyond the interaction reach.
+            beam.range = Charge > 0f ? 12f : 4.5f;
+            beam.intensity = Charge > 0f ? 7f : 3f;
+        }
+    }
+}

@@ -75,6 +75,21 @@ try {
 
 Use `--no-pub` when dependencies have already been resolved. Look for zero analyzer issues and a passing test summary.
 
+## Sandbox interaction smoke test
+
+From the spawn point in Sandbox, turn right toward the low service bench. Center the crosshair on an object and use Interact (E in the Editor). Inventory (Tab) opens and closes the quest-item panel.
+
+- Try the service shutter before collecting the key. Its locked hint should identify the missing item. The second shutter opens without a key.
+- Collect the service key and spare fuse from the bench. Both names should appear once in Inventory. Try repeated presses on the pickups and on the switch. Read the maintenance note and press Interact again to dismiss it.
+- Open the service shutter, walk through, and return. Both items should still be listed after using the key and after Pause/Resume. Starting a fresh Sandbox run resets the station and inventory together.
+- Step out of reach or aim at scenery. Interact should leave the station unchanged. The automated Sandbox tests also place a solid obstruction directly between the camera and the key.
+
+## Sandbox flashlight and survival smoke test
+
+- Toggle Flashlight (F in the Editor). The HUD shows charge while the light is on. At empty charge the same lamp provides a shorter reserve beam. Use Interact on the replacement battery between the key and fuse on the service bench. A full lamp leaves the spare available.
+- Sprint on open ground. On exhaustion the player walks. Release Sprint and allow stamina to recover to 25 before sprinting again. Health and stamina use a 0–100 scale.
+- Pause while moving or aiming at a pickup. The simulation clock and battery drain should stop. Hold Interact across Resume and confirm the pickup remains until a fresh press. Reduced motion in the pause panel suppresses optional head bob. A connected menu host can handle Return to menu.
+
 ## Android export and device checks
 
 Follow the [Windows export and build instructions](ANDROID_UNITY_LIBRARY.md#export-and-build-on-windows) to export Sandbox as an ARM64 Gradle project, assemble `unityLibrary-release.aar`, and build the combined Flutter debug APK. The same page includes an Editor export alternative and [device checks](ANDROID_UNITY_LIBRARY.md#verify-on-an-authorized-arm64-phone). Verify the package and ABI with `aapt dump badging <apk>` from the installed Android SDK Build Tools. Record the export, AAR assembly, APK build, and any authorized device run as separate outcomes.

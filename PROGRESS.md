@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-12-03 — Interaction and survival checkpoint
+
+- Reviewed the Sandbox interaction, quest inventory, flashlight, player vitals, and survival HUD changes with their Unity metadata, tests, and verification guide. Reused the recorded Android-target Play Mode and Edit Mode suites, rendered reserve-beam check, project validator, and Redmi Note 9S smoke test below.
+- Physical damage and death, the combined APK menu round trip, offline release flow, checkpoint recovery, and sustained frame rate and thermal behavior remain pending.
+
+## 2026-12-02 — Standalone Android interaction and survival verification
+
+- Unity 6000.3.29f1 built the updated Sandbox development APK using the existing standalone build procedure. The pre-build validator passed. `aapt dump badging` confirmed ARM64 only, minimum API 25 and target API 36. `adb install -r` updated the existing standalone package on the Redmi Note 9S running Android 12. The installed APK's SHA-256 matched the local build: `167caeffc9541df370f69cf20758b98e04a4271f994f164c95b70acf2d84e00e`.
+- `adb shell am start -W` reported a successful cold launch in 675 ms to the Android activity. A 2400 × 1080 device screenshot showed the shutter objective, health 100, stamina 100, battery 98%, the door interaction hint, and the touch controls.
+- The tester confirmed the locked shutter refused entry before key collection. The key and fuse appeared in Inventory, using the key opened the shutter, the return passage stayed clear, and both items were retained. Flashlight toggle, drain, reserve light and battery replacement passed. Pause stopped drain and blocked Interact until a fresh touch after resume.
+- The tester confirmed stamina depletion and recovery, readable HUD text, controls clear of the cutout, and successful Home/Recents recovery without freezing or stuck input. A second device capture showed the open-shutter objective, reserve-battery indicator and pause panel.
+- Android recorded a background/foreground cycle about nine seconds apart. The Sandbox process retained PID 24419. Android logged a pending surface transaction on teardown and a buffer disconnect on resume. Neither line matched the Input System assertion. Its recorded Editor stack originates in `InputSystemEditorInitializer.OnPlayModeChange` during Play Mode exit.
+- After the tester dismissed Sandbox from Recents, Android recorded `SwipeUpClean` for PID 24419 with status 0. The same APK cold-launched again in 475 ms and resumed with PID 27283. The captured process, crash and activity-event logs contained no matching assertion, Unity error, fatal signal, app crash or ANR. No stability impact from the Editor assertion was observed during this smoke test. Sustained frame rate and thermal behavior were outside its scope.
+- Reused the recorded 18/18 Play Mode, 34/34 Edit Mode, and 1/1 rendered reserve-beam results. Sandbox exposes no playable damage source, so damage and death have Editor coverage only.
+
+## 2026-12-02 — Flashlight, player vitals and survival HUD
+
+- Added a single shadowless camera spotlight under the existing mobile URP settings. The Flashlight action toggles it. A full battery lasts 120 seconds of lit simulation time. At empty charge the lamp retains a 4.5 m reserve beam, beyond the 2.5 m interaction reach. One replacement on the service bench restores full output and stays available until needed.
+- Health and stamina range from 0 to 100. Grounded sprint movement spends stamina. Exhaustion limits the player to walking until Sprint is released and stamina reaches 25. Lethal damage stops player control and fires one death event. The safe-area HUD shows the shutter objective, vitals, battery, inventory and pause controls. Pause freezes scaled simulation and clears held inputs. Its panel saves the reduced-motion preference and exposes a return action for the existing Flutter host. [Sandbox verification guide](docs/LOCAL_VERIFICATION.md#sandbox-flashlight-and-survival-smoke-test)
+- Unity 6000.3.29f1, Android target: `-runTests -testPlatform PlayMode` passed **18/18**, including battery replacement, exhausted and recovered movement speeds, bounded damage and death, held Interact across resume, safe-area bounds, a simulated touch on Reduced motion and the menu callback. The first run passed 17/18 because the sprint speed test sampled the input-transition frame. Sampling after the action engaged passed with the original tolerance. A separate `-force-d3d11` flashlight Play Mode run passed **1/1**. At zero charge, measured shutter brightness increased from **0.461** with the beam off to **0.701** with it on.
+- `-runTests -testPlatform EditMode` passed **34/34**. `ProjectValidator.RunBatch` reported zero issues. The Editor logged the existing Input System assertion when exiting Play Mode, also present in the prior camera and interaction logs.
+- Automated Sandbox acceptance is complete. The subsequent standalone Android smoke test verified phone readability. Device performance and the combined APK menu round trip remain pending.
+
+## 2026-12-02 — Sandbox interaction and quest inventory
+
+- The player prefab checks the nearest solid surface within 2.5 m of the camera. A crosshair and contextual hint guide the existing Interact action. Inventory opens a safe-area panel. The service bench holds a key, spare fuse, maintenance note, and switch. The keyed and unlocked shutters latch overhead to preserve the return path. [Sandbox interaction smoke test](docs/LOCAL_VERIFICATION.md#sandbox-interaction-smoke-test)
+- Quest items have stable IDs, no capacity limit, and no drop operation. Door use retains the key. Starting a fresh Sandbox run resets the station and inventory together.
+- Unity 6000.3.29f1 with the Android target passed 15 of 15 tests with `-runTests -testPlatform PlayMode` and 34 of 34 with `-runTests -testPlatform EditMode`. The Sandbox tests exercised both pickups, repeated presses, locked and unlocked doors, two-way passage, the switch, note and inventory panels, pause, distance, solid obstructions, and retention of both items. `ProjectValidator.RunBatch` reported zero issues.
+- Automated Sandbox acceptance is complete. The subsequent standalone Android smoke test verified key collection, inventory, and shutter interaction. Device performance and checkpoint persistence remain pending.
+
 ## 2026-12-01 — Mobile controls and release-scope checkpoint
 
 - **Scope** — Reviewed the verified mobile input, reusable player movement, and first-person camera for publication alongside the single-chapter release plan. The initial release is The Forgotten House. The original Greyhaven vision remains in the expansion plan. [Roadmap](ROADMAP.md) · [Future expansion](docs/FUTURE_EXPANSION.md)

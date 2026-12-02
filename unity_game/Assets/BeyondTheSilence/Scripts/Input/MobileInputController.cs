@@ -81,10 +81,15 @@ namespace BeyondTheSilence.Input
             ClearInput();
         }
 
+        private float priorTimeScale;
+
         public void SetPaused(bool paused)
         {
             if (IsPaused == paused)
                 return;
+            if (paused)
+                priorTimeScale = Time.timeScale;
+            Time.timeScale = paused ? 0f : priorTimeScale;
             IsPaused = paused;
             ClearInput();
         }
@@ -102,6 +107,7 @@ namespace BeyondTheSilence.Input
 
         private void OnDisable()
         {
+            SetPaused(false);
             Touch.onFingerDown -= FingerDown;
             Touch.onFingerMove -= FingerMove;
             Touch.onFingerUp -= FingerUp;

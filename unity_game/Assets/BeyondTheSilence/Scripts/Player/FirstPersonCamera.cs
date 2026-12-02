@@ -51,8 +51,21 @@ namespace BeyondTheSilence.Player
             }
         }
 
+        private const string MotionPreference = "bts.reducedMotion";
+        public bool ReducedMotion { get; private set; }
+
+        public void SetReducedMotion(bool reduced)
+        {
+            ReducedMotion = reduced;
+            if (reduced)
+                bobOffset = bobDistance = 0f;
+            PlayerPrefs.SetInt(MotionPreference, reduced ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         private void Awake()
         {
+            ReducedMotion = PlayerPrefs.GetInt(MotionPreference, 0) != 0;
             view = GetComponent<Camera>();
             player = transform.parent != null ? transform.parent.GetComponent<PlayerController>() : null;
             if (player == null)
@@ -98,7 +111,7 @@ namespace BeyondTheSilence.Player
             if (Time.timeScale == 0f || (input != null && input.IsPaused))
                 return;
 
-            if (headBob)
+            if (headBob && !ReducedMotion)
             {
                 traveled.y = 0f;
                 var distance = traveled.magnitude;

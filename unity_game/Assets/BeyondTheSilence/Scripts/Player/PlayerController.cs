@@ -36,6 +36,7 @@ namespace BeyondTheSilence.Player
 
         private readonly Collider[] clearanceHits = new Collider[16];
         private CharacterController capsule;
+        private PlayerVitals vitals;
         private float verticalSpeed;
         private float stepDistance;
         private bool crouchRequested;
@@ -52,6 +53,7 @@ namespace BeyondTheSilence.Player
         private void Awake()
         {
             capsule = GetComponent<CharacterController>();
+            vitals = GetComponent<PlayerVitals>();
             if (settings == null)
             {
                 Debug.LogError("Assign player movement settings to the PlayerController prefab.", this);
@@ -85,7 +87,7 @@ namespace BeyondTheSilence.Player
             UpdateHeight(dt);
 
             var gait = crouchRequested || IsCrouched ? PlayerGait.Crouch :
-                input.SprintHeld ? PlayerGait.Sprint : PlayerGait.Walk;
+                input.SprintHeld && (vitals == null || !vitals.Exhausted) ? PlayerGait.Sprint : PlayerGait.Walk;
             var speed = gait switch
             {
                 PlayerGait.Crouch => settings.CrouchSpeed,
@@ -103,7 +105,10 @@ namespace BeyondTheSilence.Player
             var flags = capsule.Move((horizontal + Vector3.up * verticalSpeed) * dt);
             if ((flags & CollisionFlags.Below) != 0)
                 verticalSpeed = -2f;
-            PublishSteps(start, gait, move.sqrMagnitude > 0f);
+            var distance = Vector3.ProjectOnPlane(transform.position - start, Vector3.up).magnitude;
+            bool moving = move.sqrMagnitude > 0f && distance > 0.0001f;
+            vitals?.UpdateStamina(moving && capsule.isGrounded && gait == PlayerGait.Sprint, input.SprintHeld, dt);
+            PublishSteps(distance, gait, move.sqrMagnitude > 0f);
         }
 
         private void UpdateHeight(float dt)
@@ -159,9 +164,8 @@ namespace BeyondTheSilence.Player
             return true;
         }
 
-        private void PublishSteps(Vector3 start, PlayerGait gait, bool moving)
+        private void PublishSteps(float traveled, PlayerGait gait, bool moving)
         {
-            var traveled = Vector3.ProjectOnPlane(transform.position - start, Vector3.up).magnitude;
             if (!capsule.isGrounded || !moving)
             {
                 stepDistance = 0f;

@@ -1,0 +1,108 @@
+using BeyondTheSilence.Input;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BeyondTheSilence.Player
+{
+    [RequireComponent(typeof(SandboxInputDemo))]
+    [DefaultExecutionOrder(120)]
+    public sealed class SandboxInteractionHud : MonoBehaviour
+    {
+        private PlayerInteraction interaction;
+        [SerializeField] private SlidingDoor objectiveDoor;
+        private PlayerVitals vitals;
+        private FirstPersonCamera rig;
+        private MobileInputController input;
+        private Text status;
+        private Text motionLabel;
+        private Button menuButton;
+        private GameObject pauseOptions;
+        private Vector3Int lastPercent = new(-1, -1, -1);
+        private bool lastDoorOpen;
+        private bool lastBeamOn;
+        public event System.Action ReturnToMenuRequested;
+
+        private Text crosshair;
+        private Text hint;
+        private Text panel;
+        private GameObject backdrop;
+
+        private void Start()
+        {
+            var demo = GetComponent<SandboxInputDemo>();
+            interaction = Camera.main.GetComponent<PlayerInteraction>();
+            var safe = demo.SafeArea;
+            vitals = interaction.GetComponentInParent<PlayerVitals>();
+            rig = interaction.GetComponent<FirstPersonCamera>();
+            input = GetComponent<MobileInputController>();
+            status = demo.Label("", safe, new Vector2(.39f, .83f), new Vector2(.84f, .99f));
+            status.name = "Survival status";
+            var options = SandboxInputDemo.CreateRect("Pause options", safe, new Vector2(.28f, .34f), new Vector2(.72f, .69f));
+            pauseOptions = options.gameObject;
+            var motionButton = PauseButton(demo, options, "Reduced motion", .55f, 1f);
+            motionLabel = motionButton.GetComponentInChildren<Text>();
+            motionButton.onClick.AddListener(() => rig.SetReducedMotion(!rig.ReducedMotion));
+            menuButton = PauseButton(demo, options, "Return to menu", 0f, .45f);
+            menuButton.onClick.AddListener(() =>
+            {
+                if (input.IsPaused)
+                    ReturnToMenuRequested?.Invoke();
+            });
+            pauseOptions.SetActive(false);
+            // Aim uses the full camera viewport, even with asymmetric safe-area insets.
+            crosshair = demo.Label("+", safe.parent, new Vector2(.48f, .47f), new Vector2(.52f, .53f));
+            hint = demo.Label("", safe, new Vector2(.28f, .38f), new Vector2(.72f, .45f));
+            var background = SandboxInputDemo.CreateRect("Quest panel", safe, new Vector2(.29f, .31f), new Vector2(.71f, .73f));
+            backdrop = background.gameObject;
+            var image = backdrop.AddComponent<Image>();
+            image.color = new Color(.04f, .06f, .07f, .96f);
+            image.raycastTarget = false;
+            panel = demo.Label("", background, new Vector2(.04f, .04f), new Vector2(.96f, .96f));
+        }
+
+        private static Button PauseButton(SandboxInputDemo demo, Transform parent, string title, float bottom, float top)
+        {
+            var rect = SandboxInputDemo.CreateRect(title, parent, new Vector2(0, bottom), new Vector2(1, top));
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(.09f, .13f, .16f, .98f);
+            demo.Label(title, rect, Vector2.zero, Vector2.one);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            return button;
+        }
+
+        private void UpdateStatus()
+        {
+            var lamp = interaction.Flashlight;
+            var percent = new Vector3Int(Mathf.CeilToInt(vitals.Health), Mathf.CeilToInt(vitals.Stamina),
+                Mathf.CeilToInt(lamp.Charge * 100f));
+            bool open = objectiveDoor != null && objectiveDoor.IsOpen;
+            if (percent == lastPercent && open == lastDoorOpen && lamp.IsOn == lastBeamOn)
+                return;
+            lastPercent = percent;
+            lastDoorOpen = open;
+            lastBeamOn = lamp.IsOn;
+            string objective = vitals.IsDead ? "You died" : open ? "Service shutter open" : "Open the service shutter";
+            string battery = percent.z == 0 ? "Reserve" : $"{percent.z}%";
+            status.text = $"{objective}\nHealth {percent.x}   Stamina {percent.y}\nFlashlight {(lamp.IsOn ? "on" : "off")}   Battery {battery}";
+        }
+
+        private void LateUpdate()
+        {
+            UpdateStatus();
+            pauseOptions.SetActive(input.IsPaused);
+            if (input.IsPaused)
+            {
+                motionLabel.text = rig.ReducedMotion ? "Reduced motion on" : "Reduced motion off";
+                menuButton.interactable = ReturnToMenuRequested != null;
+            }
+            bool visible = interaction != null && interaction.isActiveAndEnabled && interaction.Available;
+            bool reading = visible && interaction.PanelText != null;
+            backdrop.SetActive(reading);
+            crosshair.enabled = visible && !reading;
+            hint.text = visible ? interaction.Hint : null;
+            if (reading)
+                panel.text = interaction.PanelText;
+        }
+    }
+}

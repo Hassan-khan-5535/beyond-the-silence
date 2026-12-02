@@ -15,6 +15,7 @@ namespace BeyondTheSilence.Input
         private static readonly Color Surface = new(0.12f, 0.18f, 0.22f, 0.88f);
         private MobileInputController controller;
         private RectTransform safeRoot;
+        public RectTransform SafeArea => safeRoot;
         private RectTransform knob;
         private Text readout;
         private Text pauseLabel;
@@ -69,7 +70,7 @@ namespace BeyondTheSilence.Input
             Button(TouchControl.Inventory, 0.84f);
             var pause = Target(TouchControl.Pause, new Vector2(0.85f, 0.84f), new Vector2(0.98f, 0.98f), Surface);
             pauseLabel = Label("Pause", pause, Vector2.zero, Vector2.one);
-            readout = Label("", safeRoot, new Vector2(0.03f, 0.83f), new Vector2(0.83f, 0.99f));
+            readout = Label("", safeRoot, new Vector2(0.03f, 0.83f), new Vector2(0.38f, 0.99f));
             readout.alignment = TextAnchor.MiddleLeft;
             RefreshSafeArea();
         }
@@ -123,7 +124,7 @@ namespace BeyondTheSilence.Input
             return rect;
         }
 
-        private Text Label(string value, Transform parent, Vector2 min, Vector2 max)
+        public Text Label(string value, Transform parent, Vector2 min, Vector2 max)
         {
             var label = CreateRect("Label", parent, min, max).gameObject.AddComponent<Text>();
             label.font = font;
@@ -137,7 +138,7 @@ namespace BeyondTheSilence.Input
             return label;
         }
 
-        private static RectTransform CreateRect(string name, Transform parent, Vector2 min, Vector2 max)
+        public static RectTransform CreateRect(string name, Transform parent, Vector2 min, Vector2 max)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);

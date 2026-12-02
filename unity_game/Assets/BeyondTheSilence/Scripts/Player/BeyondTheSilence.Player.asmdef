@@ -1,4 +1,4 @@
 {
   "name": "BeyondTheSilence.Player",
-  "references": ["BeyondTheSilence.MobileInput"]
+  "references": ["BeyondTheSilence.MobileInput", "UnityEngine.UI"]
 }

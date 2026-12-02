@@ -233,6 +233,298 @@ namespace BeyondTheSilence.Tests
             Assert.That(player.IsGrounded, Is.True);
         }
 
+        [UnityTest]
+        public IEnumerator ServiceBenchInteractionsRetainItemsAndKeepBothPassagesOpen()
+        {
+            var interaction = Camera.main.GetComponent<PlayerInteraction>();
+            var door = GameObject.Find("Service Shutter").GetComponent<SlidingDoor>();
+            yield return AimAt(door.gameObject);
+            Assert.That(interaction.Hint, Does.Contain("Locked"));
+            yield return Tap(Key.E);
+            Assert.That(door.IsOpen, Is.False);
+
+            var key = GameObject.Find("Service Key");
+            yield return AimAt(key);
+            Assert.That(interaction.Hint, Is.EqualTo("Collect Service key"));
+            yield return Tap(Key.E);
+            yield return Tap(Key.E);
+            Assert.That(key.activeSelf, Is.False);
+            Assert.That(interaction.Inventory.Count, Is.EqualTo(1));
+            yield return AimAt(GameObject.Find("Spare Fuse"));
+            yield return Tap(Key.E);
+            Assert.That(interaction.Inventory.Contains("sandbox.spare-fuse"), Is.True);
+            Assert.That(interaction.Inventory.Collect("sandbox.spare-fuse", "Duplicate"), Is.False);
+
+            var lever = GameObject.Find("Service Switch").GetComponent<InteractionSwitch>();
+            yield return AimAt(lever.gameObject);
+            yield return Tap(Key.Tab);
+            var panel = GameObject.Find("Quest panel").GetComponentInChildren<UnityEngine.UI.Text>();
+            Assert.That(panel.text, Does.Contain("Service key").And.Contain("Spare fuse"));
+            yield return Tap(Key.E);
+            Assert.That(lever.IsOn, Is.False);
+            yield return Tap(Key.Tab);
+            yield return Tap(Key.E);
+            yield return Tap(Key.E);
+            Assert.That(lever.IsOn, Is.True);
+
+            yield return AimAt(GameObject.Find("Maintenance Note"));
+            yield return Tap(Key.E);
+            Assert.That(panel.text, Does.Contain("Keep the spare fuse"));
+            yield return Tap(Key.E);
+            Assert.That(panel.gameObject.activeInHierarchy, Is.False);
+
+            foreach (var shutter in new[] { door, GameObject.Find("Unlocked Shutter").GetComponent<SlidingDoor>() })
+            {
+                yield return AimAt(shutter.gameObject);
+                Assert.That(interaction.Hint, Is.EqualTo("Open door"));
+                yield return Tap(Key.E);
+                yield return Tap(Key.E);
+                Assert.That(shutter.IsOpen, Is.True);
+                var plane = shutter.transform.position.z;
+                Keys(Key.W);
+                yield return Frames(85);
+                Assert.That(player.transform.position.z, Is.GreaterThan(plane + capsule.radius));
+                Keys(Key.S);
+                yield return Frames(85);
+                Assert.That(player.transform.position.z, Is.LessThan(plane - capsule.radius));
+                Keys();
+            }
+            yield return Tap(Key.Escape);
+            yield return Tap(Key.Escape);
+            Assert.That(interaction.Inventory.Contains("sandbox.service-key"), Is.True);
+            Assert.That(interaction.Inventory.Contains("sandbox.spare-fuse"), Is.True);
+            Assert.That(interaction.Inventory.Count, Is.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator OutOfReachObstructedAndPausedPickupsStayInPlace()
+        {
+            var key = GameObject.Find("Service Key");
+            var interaction = Camera.main.GetComponent<PlayerInteraction>();
+            yield return AimAt(key, 4);
+            yield return Tap(Key.E);
+            Assert.That(interaction.Hint, Is.Null);
+            Assert.That(key.activeSelf, Is.True);
+
+            yield return AimAt(key);
+            Assert.That(interaction.Hint, Does.Contain("Service key"));
+            var blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            blocker.transform.position = Vector3.Lerp(Camera.main.transform.position, key.transform.position, .55f);
+            blocker.transform.localScale = Vector3.one * .35f;
+            Physics.SyncTransforms();
+            yield return Tap(Key.E);
+            Assert.That(interaction.Hint, Is.Null);
+            Assert.That(key.activeSelf, Is.True);
+            Object.Destroy(blocker);
+            yield return null;
+            yield return Tap(Key.Escape);
+            yield return Tap(Key.E);
+            Assert.That(key.activeSelf, Is.True);
+            yield return Tap(Key.Escape);
+            yield return Tap(Key.E);
+            Assert.That(interaction.Inventory.Count, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator FlashlightDrainsToReserveAndAcceptsOneReplacement()
+        {
+            var lamp = Camera.main.GetComponent<CameraFlashlight>();
+            var beam = lamp.GetComponent<Light>();
+            Assert.That(Camera.main.GetComponentsInChildren<Light>(true), Has.Length.EqualTo(1));
+            Assert.That(beam.type, Is.EqualTo(LightType.Spot));
+            var battery = GameObject.Find("Replacement Battery");
+            yield return AimAt(battery);
+            yield return Tap(Key.E);
+            Assert.That(battery.activeSelf, Is.True, "A full battery leaves the spare available.");
+            yield return Tap(Key.F);
+            Assert.That(lamp.IsOn, Is.True);
+            Assert.That(lamp.Charge, Is.LessThan(1f));
+            yield return Tap(Key.F);
+            float offCharge = lamp.Charge;
+            yield return Frames(5);
+            Assert.That(lamp.Charge, Is.EqualTo(offCharge));
+            yield return Tap(Key.F);
+            Time.captureDeltaTime = .25f;
+            yield return Frames(490);
+            Assert.That(lamp.Charge, Is.Zero);
+            Assert.That(beam.enabled && beam.intensity > 0 && beam.range > 2.5f, Is.True);
+            var status = GameObject.Find("Survival status").GetComponent<UnityEngine.UI.Text>();
+            Assert.That(status.text, Does.Contain("Battery Reserve"));
+            yield return Tap(Key.F);
+            yield return Tap(Key.F);
+            Assert.That(beam.enabled, Is.True);
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                yield return AimAt(GameObject.Find("Service Shutter"));
+                yield return Tap(Key.F);
+                float dark = SampleAimBrightness();
+                yield return Tap(Key.F);
+                float reserve = SampleAimBrightness();
+                Assert.That(reserve, Is.GreaterThan(dark + .015f), "Reserve should visibly illuminate the shutter.");
+                Debug.Log($"Reserve beam shutter brightness: off {dark:F3}, on {reserve:F3}");
+                yield return AimAt(battery);
+            }
+            yield return Tap(Key.E);
+            Assert.That(battery.activeSelf, Is.False);
+            Assert.That(lamp.Charge, Is.GreaterThan(.98f));
+            Assert.That(beam.range, Is.EqualTo(12f));
+            Assert.That(status.text, Does.Contain("%"));
+        }
+
+        [UnityTest]
+        public IEnumerator ExhaustionLimitsSpeedUntilRecoveryAndDamageEmitsOneDeath()
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.position = new Vector3(30f, -.5f, 30f);
+            floor.transform.localScale = new Vector3(5f, 1f, 80f);
+            yield return PlacePlayer(new Vector3(30f, .08f, 0f));
+            Time.captureDeltaTime = 1f / 30f;
+            var vitals = player.GetComponent<PlayerVitals>();
+            Keys(Key.W, Key.LeftShift);
+            yield return Frames(156);
+            Assert.That(vitals.Exhausted, Is.True);
+            Assert.That(vitals.Stamina, Is.InRange(0f, 5f));
+            float z = player.transform.position.z;
+            yield return Frames(15);
+            Assert.That(player.transform.position.z - z, Is.EqualTo(player.Settings.WalkSpeed * .5f).Within(.1f));
+            Keys();
+            yield return Frames(260);
+            Assert.That(vitals.Stamina, Is.EqualTo(100f));
+            Assert.That(vitals.Exhausted, Is.False);
+            Keys(Key.W, Key.LeftShift);
+            yield return Frames(3);
+            z = player.transform.position.z;
+            yield return Frames(15);
+            Assert.That(player.transform.position.z - z, Is.EqualTo(player.Settings.SprintSpeed * .5f).Within(.1f));
+            int deaths = 0;
+            vitals.Died += () => deaths++;
+            vitals.ApplyDamage(-5f);
+            Assert.That(vitals.Health, Is.EqualTo(100f));
+            vitals.ApplyDamage(25f);
+            Assert.That(vitals.Health, Is.EqualTo(75f));
+            vitals.ApplyDamage(200f);
+            vitals.ApplyDamage(10f);
+            Assert.That(vitals.Health, Is.Zero);
+            Assert.That(deaths, Is.EqualTo(1));
+            z = player.transform.position.z;
+            yield return Frames(6);
+            Assert.That(player.transform.position.z, Is.EqualTo(z));
+            Assert.That(GameObject.Find("Survival status").GetComponent<UnityEngine.UI.Text>().text, Does.Contain("You died"));
+        }
+
+        [UnityTest]
+        public IEnumerator PauseStopsSimulationAndKeepsSettingsAndMenuInsideSafeArea()
+        {
+            var battery = GameObject.Find("Replacement Battery");
+            yield return AimAt(battery);
+            yield return Tap(Key.F);
+            Keys(Key.Escape, Key.E, Key.F, Key.Tab);
+            yield return Frames(3);
+            Assert.That(Time.timeScale, Is.Zero);
+            var lamp = Camera.main.GetComponent<CameraFlashlight>();
+            float charge = lamp.Charge;
+            var vitals = player.GetComponent<PlayerVitals>();
+            vitals.ApplyDamage(20f);
+            yield return Frames(8);
+            Assert.That(vitals.Health, Is.EqualTo(100f));
+            Assert.That(lamp.IsOn, Is.True);
+            Assert.That(lamp.Charge, Is.EqualTo(charge));
+            Assert.That(battery.activeSelf, Is.True);
+            Assert.That(Camera.main.GetComponent<PlayerInteraction>().InventoryOpen, Is.False);
+            var safe = input.GetComponent<SandboxInputDemo>().SafeArea;
+            Canvas.ForceUpdateCanvases();
+            foreach (string path in new[] { "Survival status", "Inventory", "Pause", "Flashlight",
+                "Pause options/Reduced motion", "Pause options/Return to menu" })
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)safe.Find(path)).GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    Vector2 point = safe.InverseTransformPoint(corner);
+                    Assert.That(point.x, Is.InRange(safe.rect.xMin - 1, safe.rect.xMax + 1), path);
+                    Assert.That(point.y, Is.InRange(safe.rect.yMin - 1, safe.rect.yMax + 1), path);
+                }
+            }
+            var rig = Camera.main.GetComponent<FirstPersonCamera>();
+            bool previous = rig.ReducedMotion;
+            bool hadPref = PlayerPrefs.HasKey("bts.reducedMotion");
+            try
+            {
+                safe.Find("Pause options/Reduced motion").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                Assert.That(rig.ReducedMotion, Is.EqualTo(!previous));
+                Assert.That(PlayerPrefs.GetInt("bts.reducedMotion"), Is.EqualTo(previous ? 0 : 1));
+            }
+            finally
+            {
+                rig.SetReducedMotion(previous);
+                if (!hadPref)
+                {
+                    PlayerPrefs.DeleteKey("bts.reducedMotion");
+                    PlayerPrefs.Save();
+                }
+            }
+            int requests = 0;
+            input.GetComponent<SandboxInteractionHud>().ReturnToMenuRequested += () => requests++;
+            yield return null;
+            var menu = safe.Find("Pause options/Return to menu").GetComponent<UnityEngine.UI.Button>();
+            Assert.That(menu.interactable, Is.True);
+            menu.onClick.Invoke();
+            Assert.That(requests, Is.EqualTo(1));
+            Keys(Key.E);
+            yield return Frames(2);
+            Keys(Key.Escape, Key.E);
+            yield return Frames(3);
+            Assert.That(input.IsPaused, Is.False);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(battery.activeSelf, Is.True, "Held Interact must rearm after resume.");
+            Assert.That(lamp.Charge, Is.LessThan(charge));
+            Keys();
+            yield return Frames(2);
+            yield return Tap(Key.E);
+            Assert.That(battery.activeSelf, Is.False);
+        }
+
+        private static float SampleAimBrightness()
+        {
+            var camera = Camera.main;
+            var previousTarget = camera.targetTexture;
+            var previousActive = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(64, 64, 24);
+            var sample = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                sample.ReadPixels(new Rect(32, 32, 1, 1), 0, 0);
+                return sample.GetPixel(0, 0).grayscale;
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                RenderTexture.active = previousActive;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(sample);
+            }
+        }
+
+        private IEnumerator AimAt(GameObject target, float distance = 1.6f)
+        {
+            var position = target.transform.position;
+            yield return PlacePlayer(new Vector3(position.x, .08f, position.z - distance));
+            player.transform.rotation = Quaternion.identity;
+            Camera.main.transform.LookAt(position);
+            yield return Frames(2);
+        }
+
+        private IEnumerator Tap(Key key)
+        {
+            Keys(key);
+            yield return Frames(2);
+            Keys();
+            yield return Frames(2);
+        }
+
         private IEnumerator PlacePlayer(Vector3 position, int settleFrames = 12)
         {
             Keys();

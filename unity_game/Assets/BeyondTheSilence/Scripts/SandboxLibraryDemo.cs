@@ -6,6 +6,9 @@ namespace BeyondTheSilence
 {
     public sealed class SandboxLibraryDemo : MonoBehaviour
     {
+        private Canvas bridgeOverlay;
+        private MobileInputController input;
+
         private void Start()
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -19,8 +22,16 @@ namespace BeyondTheSilence
             endpoint.transform.SetParent(transform, false);
             var bridge = endpoint.AddComponent<UnityFlutterBridge>();
             var label = ShowPayload(bridge);
+            input = GetComponent<MobileInputController>();
+            GetComponent<Player.SandboxInteractionHud>().ReturnToMenuRequested += () => bridge.ReturnToMenu("button");
             bridge.Connect(payload => label.text = payload);
 #endif
+        }
+
+        private void LateUpdate()
+        {
+            if (bridgeOverlay != null && input != null)
+                bridgeOverlay.enabled = !input.IsPaused;
         }
 
         private Text ShowPayload(UnityFlutterBridge bridge)
@@ -30,6 +41,7 @@ namespace BeyondTheSilence
             var canvas = overlay.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
+            bridgeOverlay = canvas;
             var scaler = overlay.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(960, 540);

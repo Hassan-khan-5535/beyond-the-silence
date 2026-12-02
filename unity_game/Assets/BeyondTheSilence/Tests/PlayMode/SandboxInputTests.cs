@@ -145,6 +145,30 @@ namespace BeyondTheSilence.Tests
             Assert.That(controller.Move, Is.EqualTo(Vector2.zero));
             Assert.That(controller.SprintHeld, Is.False);
 
+            var rig = Camera.main.GetComponent<FirstPersonCamera>();
+            bool originalMotion = rig.ReducedMotion;
+            bool saved = PlayerPrefs.HasKey("bts.reducedMotion");
+            try
+            {
+                var settings = Center("Pause options/Reduced motion");
+                SendTouch(31, TouchPhase.Began, settings);
+                yield return null;
+                SendTouch(31, TouchPhase.Ended, settings);
+                yield return null;
+                yield return null;
+                Assert.That(rig.ReducedMotion, Is.EqualTo(!originalMotion));
+                Assert.That(controller.IsPaused, Is.True);
+            }
+            finally
+            {
+                rig.SetReducedMotion(originalMotion);
+                if (!saved)
+                {
+                    PlayerPrefs.DeleteKey("bts.reducedMotion");
+                    PlayerPrefs.Save();
+                }
+            }
+
             SendTouch(40, TouchPhase.Began, pause);
             SendTouch(40, TouchPhase.Ended, pause);
             yield return null;
