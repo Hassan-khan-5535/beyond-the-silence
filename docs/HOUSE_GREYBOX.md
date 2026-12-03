@@ -42,3 +42,11 @@ Scene objects expose stable `house.*` IDs for fixtures, pickup sites, hiding anc
 ## Navigation
 
 The `House geometry` object holds the baked NavMeshSurface, collected from its child physics colliders with a 0.1 m voxel size. To refresh the bake after changing geometry, select that object and use its Bake control. The two movable doors sit outside the bake source and use carving obstacles. The main patrol loop runs through the hall, living room and kitchen. Basement stairs and landing also have navigation coverage. Sandbox remains the input and movement regression scene.
+
+## Furnishing and lighting
+
+The furnished house reuses the original structural colliders and objective anchors. The bed and sofa fit inside their previous collision footprints. Additional furniture and narrow pickup stands use single box colliders and local NavMesh carving. Door and pickup meshes ride on the existing interaction objects.
+
+Room lighting uses a darker non-directional bake with ambient occlusion and eighty probes. The flashlight and the restored hall light are the only realtime gameplay lights. Both settings use hard flashlight shadows with a 256 px mobile map. The beam reaches 8 m on full power and 4.5 m at reserve. **Lighting: Low** in the pause menu uses 80% of the Standard linear render scale. Both modes keep the bake, the same beam output, the same puzzle rules, and native-resolution touch UI. The setting persists for the house.
+
+The two frames contain different public-domain cottage paintings. The curtains, tub, papers, pipework and side tables are lightweight authored geometry. Production prop substitutions and license details are listed in the [asset manifest](HOUSE_ASSET_MANIFEST.md).

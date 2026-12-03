@@ -54,6 +54,40 @@ namespace BeyondTheSilence.Tests
         public IEnumerator CompleteSeed5AndRestart() => CompleteSeed(5, true);
 
         [UnityTest]
+        public IEnumerator LowLightingFallbackChangesShadowFilteringWithoutActivatingTheFlashlight()
+        {
+            var quality = Object.FindFirstObjectByType<HouseLightingQuality>();
+            Assert.That(quality, Is.Not.Null);
+            var beam = Camera.main.GetComponent<Light>();
+            bool previous = quality.Low;
+            const string preference = "bts.house.lowLighting";
+            bool hadPreference = PlayerPrefs.HasKey(preference);
+            yield return Tap(Key.Escape);
+            try
+            {
+                var ui = player.Input.GetComponent<SandboxInputDemo>().SafeArea;
+                var button = ui.Find("Pause options/Lighting quality").GetComponent<UnityEngine.UI.Button>();
+                Assert.That(button.isActiveAndEnabled, Is.True);
+                button.onClick.Invoke();
+                Assert.That(quality.Low, Is.EqualTo(!previous));
+                Assert.That(beam.shadows, Is.EqualTo(LightShadows.Hard));
+                Assert.That(beam.range, Is.EqualTo(8f), "Quality must preserve the exploration beam.");
+                Assert.That(LightmapSettings.lightmaps, Is.Not.Empty);
+                Assert.That(beam.enabled, Is.False, "The fallback must not activate a flashlight before pickup.");
+            }
+            finally
+            {
+                if (quality.Low != previous) quality.Toggle();
+                if (!hadPreference)
+                {
+                    PlayerPrefs.DeleteKey(preference);
+                    PlayerPrefs.Save();
+                }
+                player.Input.SetPaused(false);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CompleteSeed42() => CompleteSeed(42, false);
 
         [UnityTest]

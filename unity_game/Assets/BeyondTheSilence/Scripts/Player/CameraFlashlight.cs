@@ -8,6 +8,9 @@ namespace BeyondTheSilence.Player
     public sealed class CameraFlashlight : MonoBehaviour
     {
         [SerializeField, Min(1f)] private float batterySeconds = 120f;
+        [SerializeField, Min(4.5f)] private float fullRange = 12f;
+        [SerializeField, Min(0f)] private float fullIntensity = 7f;
+        [SerializeField, Min(0f)] private float reserveIntensity = 3f;
         private PlayerController player;
         private Light beam;
         public float Charge { get; private set; } = 1f;
@@ -25,6 +28,7 @@ namespace BeyondTheSilence.Player
         {
             beam = GetComponent<Light>();
             player = GetComponentInParent<PlayerController>();
+            SetOutput();
         }
 
         private void LateUpdate()
@@ -55,8 +59,8 @@ namespace BeyondTheSilence.Player
         private void SetOutput()
         {
             // Reserve power always illuminates beyond the interaction reach.
-            beam.range = Charge > 0f ? 12f : 4.5f;
-            beam.intensity = Charge > 0f ? 7f : 3f;
+            beam.range = Charge > 0f ? fullRange : 4.5f;
+            beam.intensity = Charge > 0f ? fullIntensity : reserveIntensity;
         }
     }
 }

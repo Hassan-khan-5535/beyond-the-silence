@@ -18,6 +18,8 @@ namespace BeyondTheSilence.Player
         private MobileInputController input;
         private Text status;
         private Text motionLabel;
+        private Text lightingLabel;
+        private HouseLightingQuality lightingQuality;
         private Button menuButton;
         private GameObject pauseOptions;
         private Vector3Int lastPercent = new(-1, -1, -1);
@@ -39,14 +41,21 @@ namespace BeyondTheSilence.Player
             vitals = interaction.GetComponentInParent<PlayerVitals>();
             rig = interaction.GetComponent<FirstPersonCamera>();
             input = GetComponent<MobileInputController>();
+            lightingQuality = GetComponent<HouseLightingQuality>();
             status = demo.Label("", safe, new Vector2(.39f, .83f), new Vector2(.84f, .99f));
             status.name = "Survival status";
             var options = SandboxInputDemo.CreateRect("Pause options", safe, new Vector2(.28f, .34f), new Vector2(.72f, .69f));
             pauseOptions = options.gameObject;
-            var motionButton = PauseButton(demo, options, "Reduced motion", .55f, 1f);
+            var motionButton = PauseButton(demo, options, "Reduced motion", lightingQuality ? .70f : .55f, 1f);
             motionLabel = motionButton.GetComponentInChildren<Text>();
             motionButton.onClick.AddListener(() => rig.SetReducedMotion(!rig.ReducedMotion));
-            menuButton = PauseButton(demo, options, "Return to menu", 0f, .45f);
+            if (lightingQuality != null)
+            {
+                var lightingButton = PauseButton(demo, options, "Lighting quality", .35f, .65f);
+                lightingLabel = lightingButton.GetComponentInChildren<Text>();
+                lightingButton.onClick.AddListener(lightingQuality.Toggle);
+            }
+            menuButton = PauseButton(demo, options, "Return to menu", 0f, lightingQuality ? .30f : .45f);
             menuButton.onClick.AddListener(() =>
             {
                 if (input.IsPaused)
@@ -101,6 +110,8 @@ namespace BeyondTheSilence.Player
             if (input.IsPaused)
             {
                 motionLabel.text = rig.ReducedMotion ? "Reduced motion on" : "Reduced motion off";
+                if (lightingLabel != null)
+                    lightingLabel.text = lightingQuality.Low ? "Lighting: Low" : "Lighting: Standard";
                 menuButton.interactable = ReturnToMenuRequested != null;
             }
             bool visible = interaction != null && interaction.isActiveAndEnabled && interaction.Available
