@@ -13,16 +13,17 @@ namespace BeyondTheSilence.Player
         {
             Kind.Flashlight => "Take flashlight",
             Kind.FuseBox => house.PowerRestored ? "Power restored" : fuseCover != null && !fuseCover.Open
-                ? "Open fuse box" : !user.Flashlight.IsAvailable ? "Find the flashlight by the entrance"
+                ? "Open fuse box" : house.FuseInstalled ? "Inspect breakers" : !user.Flashlight.IsAvailable ? "Find the flashlight by the entrance"
                 : user.Inventory.Contains(HouseObjectives.FuseId) ? "Insert fuse" : "Find a replacement fuse",
             Kind.Diary => "Read diary",
             Kind.Keypad => !house.PowerRestored ? "Restore power first" : house.ExitUnlocked ? "Exit unlocked"
-                : user.Inventory.Contains(HouseObjectives.DiaryId) ? "Use keypad" : "Find the diary for the code",
+                : !user.Inventory.Contains(HouseObjectives.DiaryId) ? "Find the diary for the code"
+                : house.HasPage ? "Use keypad" : "Find the missing diary page",
             _ => null
         };
 
         public override string Hint(PlayerInteraction user, Collider surface) =>
-            kind == Kind.FuseBox && fuseCover != null && fuseCover.SlotExposed && !house.PowerRestored
+            kind == Kind.FuseBox && fuseCover != null && fuseCover.SlotExposed && !house.FuseInstalled
                 && user.Inventory.Contains(HouseObjectives.FuseId) && !fuseCover.IsSlot(surface)
                 ? "Use the empty fuse slot" : Hint(user);
 
@@ -43,12 +44,17 @@ namespace BeyondTheSilence.Player
                         fuseCover.OpenCover();
                         break;
                     }
+                    if (house.FuseInstalled)
+                    {
+                        if (!house.PowerRestored) house.OpenBreakers();
+                        break;
+                    }
                     if (fuseCover != null && (!fuseCover.SlotExposed || (surface != null && !fuseCover.IsSlot(surface))))
                         break;
                     if (!house.PowerRestored && user.Flashlight.IsAvailable && user.Inventory.Contains(HouseObjectives.FuseId))
                     {
                         fuseCover?.InsertFuse();
-                        house.RestorePower();
+                        house.InstallFuse();
                     }
                     break;
                 case Kind.Diary:
@@ -56,7 +62,7 @@ namespace BeyondTheSilence.Player
                     house.OpenDiary();
                     break;
                 case Kind.Keypad:
-                    if (house.PowerRestored && !house.ExitUnlocked && user.Inventory.Contains(HouseObjectives.DiaryId))
+                    if (house.PowerRestored && !house.ExitUnlocked && house.HasPage && user.Inventory.Contains(HouseObjectives.DiaryId))
                         house.OpenKeypad(transform);
                     break;
             }

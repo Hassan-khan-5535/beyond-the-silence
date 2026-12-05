@@ -97,6 +97,11 @@ namespace BeyondTheSilence.Player
                 PanelText = note + "\n\nInteract to close";
         }
 
+        internal void RefreshInventory()
+        {
+            PanelText = InventoryOpen ? "Inventory\n" + Inventory.Listing() + "\n\nInventory to close" : null;
+        }
+
         private void LateUpdate()
         {
             var input = player != null ? player.Input : null;
@@ -110,7 +115,7 @@ namespace BeyondTheSilence.Player
             if ((input.Pressed & InputPress.Inventory) != 0)
             {
                 InventoryOpen = !InventoryOpen;
-                PanelText = InventoryOpen ? "Quest items\n" + Inventory.Listing() + "\n\nInventory to close" : null;
+                RefreshInventory();
                 return;
             }
             bool interact = (input.Pressed & InputPress.Interact) != 0;

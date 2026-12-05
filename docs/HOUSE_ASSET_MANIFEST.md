@@ -14,11 +14,11 @@ Poly Haven applies CC0 1.0 to its assets. It permits modification, commercial An
 | High | Diary | [Book Pattern](https://polyhaven.com/a/book_pattern), Rob Tuytel | Imported 512 px cover surface on an authored book with a separate page block. |
 | High | Key and fuse | Project-authored | Brass key and cartridge fuse visuals with shared materials. Existing pickup volumes supply collision. |
 | High | Flashlight | Project-authored. [Small Plastic Torch](https://polyhaven.com/a/small_plastic_torch), Abiyyu Panggalih, remains a reference. | Authored barrel, head, lens and switch. The 13K-triangle reference is deferred. |
-| Medium | Basement crates | Existing primitive crate. [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02), James Ray Cock and Jurita Burger, remains a reference. | Reuse the existing crate and its one box collider. |
+| Medium | Basement crates | Existing primitive crate. [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02), James Ray Cock and Jurita Burger, remains a reference. | The realism pass fits Wooden Crate 02 over selected crate collision footprints. |
 | Medium | Table | [Small Wooden Table 01](https://polyhaven.com/a/small_wooden_table_01), Ulan Cabanilla | Imported FBX with 512 px textures and one box collider. |
 | Medium | Cabinet | [Painted Wooden Cabinet 02](https://polyhaven.com/a/painted_wooden_cabinet_02), Kirill Sannikov | Imported FBX with 512 px textures, fitted to 1.85 m height and one box collider. |
-| Medium | Bed | Project-authored. [Old Bed Frame](https://polyhaven.com/a/old_bed_frame), Luca B, remains a 50K-triangle reference. | Primitive bed frame, mattress and pillow with one box collider. |
-| Low | Chair | Project-authored. [Wooden Chair 01](https://polyhaven.com/a/WoodenChair_01), Jake Mobley, remains a 20K-triangle reference. | Primitive wooden chair with one box collider. |
+| Medium | Bed | Project-authored. [Old Bed Frame](https://polyhaven.com/a/old_bed_frame), Luca B, remains a 50K-triangle reference. | The realism pass uses the separate Vintage Day Bed model at three positions. |
+| Low | Chair | Project-authored. [Wooden Chair 01](https://polyhaven.com/a/WoodenChair_01), Jake Mobley, remains a 20K-triangle reference. | The realism pass uses the separate Painted Wooden Chair 01 |
 | Low | Sofa | [Painted Wooden Sofa](https://polyhaven.com/a/painted_wooden_sofa), Kirill Sannikov | Imported FBX with 512 px textures, fitted to 1.8 m width and one box collider. |
 | Low | Picture | Harald Sohlberg and Jules Dupré. [Provenance and public-domain records](../ASSET_LICENSES.md#house-atmosphere-polish) | Two different 384 × 512 prints in the existing lightweight frame. |
 
@@ -27,6 +27,41 @@ Poly Haven applies CC0 1.0 to its assets. It permits modification, commercial An
 - Prefer 512 px for small props and 1024 px for shared room materials. Reserve 2048 px for a close-up whose detail survives an on-device comparison. Keep PNG or JPG source maps, mipmaps, Android ASTC, sRGB for color, and linear normal maps. Disable texture read/write unless a runtime consumer needs it.
 - Prefer one shared URP/Lit material per surface family, a few thousand triangles for visible furniture, and box colliders for static blockers. Fit visual replacements to the existing walkable space. Check doors and reachable interactions before placing furniture in the escape route.
 - Source locations and project paths are recorded in the [asset license register](../ASSET_LICENSES.md). Model imports use individual FBX files, 512 px color and normal maps, and a shared material per prefab. The environment uses 1024 px surfaces where detail is more visible.
+
+## Puzzle and survival props
+
+The study lock plate, small key, wash cabinet false panel, folded notes, battery cells and first-aid cases are project-authored scene instances built from Unity primitives. They reuse registered Old Paper, Aged Brass, Charcoal, Weathered Door and Dirty Linen materials. Notes and supplies use fitted interaction colliders and sit on existing furniture or on the drawer and compartment ledges. The addition requires no new asset downloads, texture maps or dependencies.
+
+## Realistic furnishing pass
+
+| Model | Triangles per instance | Map size | Used in |
+| --- | ---: | ---: | --- |
+| Vintage Day Bed | 2,715 | 1024 px | Guest, master and children's bedrooms. The master pair of procedural frames is replaced by one fitted frame with bedding. |
+| Painted Wooden Chair 01 | 724 | 512 px | Dining, ground-floor seating and study. |
+| Wooden Bookshelf Worn | 10,106 | 512 px | Upper study. Kept to one instance. |
+| Worn Metal Rack | 6,372 | 1024 px | Basement secret room. |
+| Wooden Crate 02 | 5,176 | 512 px | Upper storage and basement storage routes. |
+
+The five models replace visuals at 13 positions within the existing furniture envelopes. Each model has one shared URP material with ASTC 6×6 color and normals on Android. New renderers receive the refreshed baked lighting and cast shadows with the existing lighting configuration. The support furniture used by pickups, the existing interaction colliders and door carves, and the NavMesh remain in the escape route. Imported files and Unity metadata total approximately 5.19 MiB. [License register](../ASSET_LICENSES.md#realistic-house-furnishings)
+
+The kitchen and bathroom fixtures, close-up puzzle and supply props, wardrobes, curtains, door handles and utility fittings retain their established visuals. For a candidate bathroom upgrade, Shedmon's 3,000-triangle Dirty Toilet is listed under CC Attribution. Open the model page, sign in if prompted, select **Download 3D Model**, and choose the original or FBX if offered. Retain the author, exact license link and original archive with the acquisition record before import. [Dirty Toilet model](https://sketchfab.com/3d-models/dirty-toilet-389d5427a1f344c4aa4883ec5a6aaf05)
+
+## Approved kitchen and bathroom acquisition
+
+The four models below were approved for the house pass. Sketchfab's official download endpoints require the downloader to be signed in. The user supplied four publisher-exported GLB files through the authenticated download. The project uses selected meshes and resized maps. The bathroom pack is a source for individual fixtures. Its full triangle count is listed for reference.
+
+| Slot | Approved publisher listing | Creator | Published triangles |
+| --- | --- | --- | --- |
+| Kitchen | [Abandoned modular kitchen](https://sketchfab.com/3d-models/rusty-abandoned-modular-kitchen-game-ready-ue5-3254cbe921cf4e40a864245733601b8e) | olegolegperepelica | 4,542 |
+| Refrigerator | [Vintage refrigerator](https://sketchfab.com/3d-models/fridge-c383302237e140668e0a52a9df1a10de) | lagesnpiet | 3,768 |
+| Bathtub, sink and mirror | [The Bathroom (Free)](https://sketchfab.com/3d-models/the-bathroom-free-d5e5035dda434b8d9beaa7271f1c85fc) | Evan | 62,140 |
+| Toilet | [Dirty Toilet](https://sketchfab.com/3d-models/dirty-toilet-389d5427a1f344c4aa4883ec5a6aaf05) | Shedmon | 3,038 |
+
+1. Sign in to Sketchfab, open each publisher listing and select **Download 3D Model**.
+2. Choose **Original** if it provides FBX or editable source meshes with textures. The **glTF ZIP** with its buffers and maps is the fallback for unavailable Original files or engine-only packages. Keep the original package intact.
+3. Save the four archives in the ignored `unity_game/Logs/house-lighting-fixtures/source-archives/` folder. Review bundled attribution and texture sources before import, fit selected meshes around the existing support heights and interaction colliders, and bake the combined scene before Android packaging.
+
+The combined build uses two 102-triangle worktops and a 60-triangle cabinet, a 1,722-triangle sink and taps, a 3,768-triangle refrigerator, and the 2,296-triangle bathtub, 728-triangle basin, 632-triangle mirror, and 3,038-triangle toilet where appropriate. Existing kitchen pickup supports and the false-panel cupboard remain at their verified heights. The refrigerator and toilets have simple clearance colliders with stationary navigation carving. The imported materials share their source textures at 512–1024 px with Android ASTC 6×6 compression. [Asset license and file audit](../ASSET_LICENSES.md#approved-kitchen-and-bathroom-listings)
 
 ## Remaining acquisition
 

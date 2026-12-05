@@ -8,14 +8,14 @@ namespace BeyondTheSilence.Player
 {
     [RequireComponent(typeof(SandboxInputDemo))]
     [DefaultExecutionOrder(115)]
-    public sealed class HouseObjectives : MonoBehaviour
+    public sealed partial class HouseObjectives : MonoBehaviour
     {
         public const string KeyId = "house.basement-key";
         public const string FuseId = "house.fuse";
         public const string DiaryId = "house.diary";
         public const string FlashlightId = "house.flashlight";
         private const string ExitCode = "417";
-        public static string DiaryClue => $"Front door code: {ExitCode[0]} - {ExitCode[1]} - {ExitCode[2]}";
+
 
         [SerializeField] private int seed = -1;
         [SerializeField] private HouseAnchor[] itemSites;
@@ -53,12 +53,15 @@ namespace BeyondTheSilence.Player
                 if (!interaction.Flashlight.IsAvailable) return "Find the flashlight by the entrance";
                 if (!interaction.Inventory.Contains(FuseId))
                     return keyUpstairs ? "Find the fuse downstairs" : "Find the fuse upstairs";
-                if (!PowerRestored) return "Restore power at the hall fuse box";
+                if (!FuseInstalled) return "Fit the fuse in the hall box";
+                if (!PowerRestored) return "Set the hall breakers. Check the kitchen note";
                 if (!interaction.Inventory.Contains(KeyId))
                     return keyUpstairs ? "Find the basement key upstairs" : "Find the basement key downstairs";
                 if (!basementDoor.IsOpen) return "Unlock the basement door";
                 if (!interaction.Inventory.Contains(DiaryId)) return "Find the diary in the basement";
-                if (!ExitUnlocked) return "Enter the diary code at the front keypad";
+                if (!DrawerUnlocked) return "Find the study drawer combination in the dining room";
+                if (!HasPage) return "Follow the study drawer letter to the missing page";
+                if (!ExitUnlocked) return "Combine the diary and loose page at the front keypad";
                 return "Leave through the front door";
             }
         }
@@ -70,6 +73,7 @@ namespace BeyondTheSilence.Player
             var demo = GetComponent<SandboxInputDemo>();
             player.Input.WorldTapsEnabled = true;
             CreateDiary(demo);
+            CreatePuzzlePanels(demo);
             keypad = Panel(demo, "Front keypad");
             keypadText = demo.Label("Enter code", keypad.transform, new Vector2(0, .77f), Vector2.one);
             for (int i = 0; i < 9; i++)
@@ -106,9 +110,10 @@ namespace BeyondTheSilence.Player
             interaction = Camera.main.GetComponent<PlayerInteraction>();
             player = interaction.GetComponentInParent<PlayerController>();
             interaction.Flashlight.SetAvailable(false);
+            PlaceSupplies(runSeed);
         }
 
-        internal void RestorePower()
+        private void RestorePower()
         {
             PowerRestored = true;
             poweredLight.enabled = true;
@@ -122,6 +127,8 @@ namespace BeyondTheSilence.Player
             DiaryOpen = true;
             interaction.WorldInteractionBlocked = true;
             player.Input.SetInspection(true);
+            diaryPage.text = $"The front keypad needs three digits.\n\nFirst: {ExitCode[0]}\nMiddle: written on the loose page\nLast: {ExitCode[2]}"
+                + (HasPage ? $"\n\nLoose page: middle digit {ExitCode[1]}" : "\n\nThe loose page is missing.");
             diary.SetActive(true);
         }
 
@@ -156,7 +163,7 @@ namespace BeyondTheSilence.Player
 
         private void EnterDigit(string digit)
         {
-            if (!keypad.activeInHierarchy || player.Input.IsPaused || !IsNearKeypad())
+            if (!HasPage || !keypad.activeInHierarchy || player.Input.IsPaused || !IsNearKeypad())
                 return;
             digits += digit;
             keypadText.text = digits;
@@ -176,6 +183,7 @@ namespace BeyondTheSilence.Player
 
         private void LateUpdate()
         {
+            UpdatePuzzlePanel();
             if (DiaryOpen)
             {
                 if (!player.isActiveAndEnabled ||
@@ -222,12 +230,11 @@ namespace BeyondTheSilence.Player
             cover.gameObject.AddComponent<Image>().color = new Color(.22f, .103f, .054f);
             Page(.02f, .495f, new Color(.81f, .72f, .54f),
                 "7 November\n\nThe bulb in the hall went out again.\nI left the spare fuse where it can be found.");
-            Page(.505f, .98f, new Color(.87f, .79f, .62f),
-                $"I changed the front keypad before bed.\n\n{ExitCode[0]}  ·  {ExitCode[1]}  ·  {ExitCode[2]}\n\nI can remember three numbers.\nI wish I could forget what I heard below.");
+            diaryPage = Page(.505f, .98f, new Color(.87f, .79f, .62f), "");
             Button(demo, overlay, "Close diary", .41f, .045f, .59f, .155f, CloseDiary);
             diary.SetActive(false);
 
-            void Page(float left, float right, Color paper, string message)
+            Text Page(float left, float right, Color paper, string message)
             {
                 var page = SandboxInputDemo.CreateRect("Paper page", cover, new Vector2(left, .045f), new Vector2(right, .96f));
                 page.gameObject.AddComponent<Image>().color = paper;
@@ -242,6 +249,7 @@ namespace BeyondTheSilence.Player
                 text.fontStyle = FontStyle.Italic;
                 text.alignment = TextAnchor.MiddleLeft;
                 text.resizeTextMaxSize = 27;
+                return text;
             }
         }
 

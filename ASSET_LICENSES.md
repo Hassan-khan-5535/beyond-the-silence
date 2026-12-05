@@ -74,3 +74,36 @@ The expansion reuses the registered Poly Haven surfaces and furniture, the regis
 ## House accessibility and fixture interactions
 
 The door leaves reuse the registered Pine Door visual and brass material. The fuse box, drawer, wash cabinet, and slots use project-authored primitive geometry with the registered wood, metal, and utility surfaces. The diary uses Unity's existing built-in UI font and project-authored text and page styling. The navigation and lighting bake are project-generated data.
+
+## House puzzles and survival props
+
+The combination plate, compartment key, false wash cabinet panel, notes, battery cells and first-aid cases are project-authored using Unity primitives and materials already recorded for the house. This scene pass adds no third-party downloads or separate asset permissions. [House asset manifest](docs/HOUSE_ASSET_MANIFEST.md#puzzle-and-survival-props)
+
+## Realistic house furnishings
+
+Acquired on 2026-12-05 for the existing three-level house. Each publisher file manifest supplied the direct asset URLs, byte sizes and MD5 hashes. The 15 original files matched all published sizes and hashes. The FBX files are unchanged from the publisher. Unity uses resized, re-encoded maps and project-authored URP materials. Raw downloads and computed SHA-256 records are kept in ignored local verification evidence. Poly Haven CC0 permits modification, distribution in Android builds and sharing the source files with collaborators. Attribution is optional. [Poly Haven license](https://polyhaven.com/license) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+| Imported model | Creator | Project location | Publisher download manifest |
+| --- | --- | --- | --- |
+| [Vintage Day Bed](https://polyhaven.com/a/vintage_day_bed) | Aron Łyczek | `Art/HouseRealism/vintage_day_bed/` | [Files and checksums](https://api.polyhaven.com/files/vintage_day_bed) |
+| [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen | `Art/HouseRealism/painted_wooden_chair_01/` | [Files and checksums](https://api.polyhaven.com/files/painted_wooden_chair_01) |
+| [Wooden Bookshelf Worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Ulan Cabanilla | `Art/HouseRealism/wooden_bookshelf_worn/` | [Files and checksums](https://api.polyhaven.com/files/wooden_bookshelf_worn) |
+| [Worn Metal Rack](https://polyhaven.com/a/worn_metal_rack) | Luca B | `Art/HouseRealism/worn_metal_rack/` | [Files and checksums](https://api.polyhaven.com/files/worn_metal_rack) |
+| [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02) | James Ray Cock and Jurita Burger | `Art/HouseRealism/wooden_crate_02/` | [Files and checksums](https://api.polyhaven.com/files/wooden_crate_02) |
+
+Paths above are relative to `unity_game/Assets/BeyondTheSilence/`. No paid packs or account-restricted asset files were imported.
+
+
+## Approved kitchen and bathroom listings
+
+Sketchfab identifies the approved kitchen, refrigerator, bathroom kit and standalone toilet as CC BY 4.0. That public license permits modification, commercial distribution and source sharing when the author is credited, the license is linked, and changes are identified. The team must also review the original archive for separately credited textures or other components. The user acquired the four GLB files through the authenticated publisher download. The local intake recorded each source filename, byte count and SHA-256. Only the selected mesh parts and their embedded texture maps were converted to Unity assets. The converted fixtures retain the source authors and CC BY 4.0 attribution requirements. [Publisher listings and manual download steps](docs/HOUSE_ASSET_MANIFEST.md#approved-kitchen-and-bathroom-acquisition) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+
+| Original asset | Creator | Download size | Source SHA-256 |
+| --- | --- | ---: | --- |
+| [Rusty Abandoned Modular Kitchen Game Ready (UE5)](https://sketchfab.com/3d-models/rusty-abandoned-modular-kitchen-game-ready-ue5-3254cbe921cf4e40a864245733601b8e) | [olegolegperepelica](https://sketchfab.com/olegolegperepelica) | 6,267,424 bytes | `8fada7a0a22be8f9e90b05ae5b25d49fb8609e5371dab64549037fb92f6471ed` |
+| [Fridge](https://sketchfab.com/3d-models/fridge-c383302237e140668e0a52a9df1a10de) | [lagesnpiet](https://sketchfab.com/lagesnpiet) | 2,792,548 bytes | `8b24b595282217896b3c428a33e6956bd088b36981f6b8f57a3551f7e0b976de` |
+| [The Bathroom (Free)](https://sketchfab.com/3d-models/the-bathroom-free-d5e5035dda434b8d9beaa7271f1c85fc) | [Evan](https://sketchfab.com/Evanz) | 39,307,616 bytes | `9edeb135ca1fefb93a96aebebdf3cce4b4204ebbb51a9a105230738377802042` |
+| [Dirty Toilet](https://sketchfab.com/3d-models/dirty-toilet-389d5427a1f344c4aa4883ec5a6aaf05) | [Shedmon](https://sketchfab.com/shedmon) | 2,868,352 bytes | `6cc3a003d896fd512674001c7e098d3c8418c2a34b545125b57d35e000994dc4` |
+
+The derivatives use flattened transforms, selected modules, secondary lightmap UVs, resized embedded maps and project URP materials. The bathroom basin uses the upper part of its source mesh so the interactive false-panel cabinet can remain below it. No additional gameplay or project dependencies were imported.

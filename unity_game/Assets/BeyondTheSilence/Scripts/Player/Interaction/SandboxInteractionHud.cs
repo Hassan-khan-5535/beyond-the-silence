@@ -32,6 +32,9 @@ namespace BeyondTheSilence.Player
         private Text hint;
         private Text panel;
         private GameObject backdrop;
+        private GameObject supplyActions;
+        private Button batteryButton;
+        private Button firstAidButton;
 
         private void Start()
         {
@@ -74,7 +77,17 @@ namespace BeyondTheSilence.Player
             var image = backdrop.AddComponent<Image>();
             image.color = new Color(.04f, .06f, .07f, .96f);
             image.raycastTarget = false;
-            panel = demo.Label("", background, new Vector2(.04f, .04f), new Vector2(.96f, .96f));
+            panel = demo.Label("", background, new Vector2(.04f, house != null ? .26f : .04f), new Vector2(.96f, .96f));
+            if (house != null)
+            {
+                supplyActions = SandboxInputDemo.CreateRect("Supply actions", background, new Vector2(.04f, .02f), new Vector2(.96f, .24f)).gameObject;
+                var battery = SandboxInputDemo.CreateRect("Battery action", supplyActions.transform, Vector2.zero, new Vector2(.48f, 1f));
+                var firstAid = SandboxInputDemo.CreateRect("First aid action", supplyActions.transform, new Vector2(.52f, 0f), Vector2.one);
+                batteryButton = PauseButton(demo, battery, "Use battery", 0f, 1f);
+                firstAidButton = PauseButton(demo, firstAid, "Use first aid", 0f, 1f);
+                batteryButton.onClick.AddListener(() => house.UseSupply(HouseSupply.Kind.Battery));
+                firstAidButton.onClick.AddListener(() => house.UseSupply(HouseSupply.Kind.FirstAid));
+            }
         }
 
         private static Button PauseButton(SandboxInputDemo demo, Transform parent, string title, float bottom, float top)
@@ -132,6 +145,15 @@ namespace BeyondTheSilence.Player
                 hint.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, hint.preferredWidth + 24);
             if (reading)
                 panel.text = interaction.PanelText;
+            if (supplyActions != null)
+            {
+                supplyActions.SetActive(reading && interaction.InventoryOpen);
+                if (supplyActions.activeSelf)
+                {
+                    batteryButton.interactable = house.CanUseSupply(HouseSupply.Kind.Battery);
+                    firstAidButton.interactable = house.CanUseSupply(HouseSupply.Kind.FirstAid);
+                }
+            }
         }
     }
 }

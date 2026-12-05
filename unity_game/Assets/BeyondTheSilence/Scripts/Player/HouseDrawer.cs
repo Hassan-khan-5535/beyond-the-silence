@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace BeyondTheSilence.Player
@@ -7,17 +8,43 @@ namespace BeyondTheSilence.Player
         [SerializeField] private string stableId;
         [SerializeField] private Transform drawer;
         [SerializeField] private Vector3 travel = new Vector3(0, 0, .24f);
+        [SerializeField] private HouseObjectives combinationLock;
+        [SerializeField] private GameObject contents;
+        [SerializeField] private GameObject clue;
         private Vector3 closed;
         private bool open;
+        public event Action<bool> StateChanged;
 
-        private void Awake() => closed = drawer.localPosition;
+        private void Awake()
+        {
+            closed = drawer.localPosition;
+            UpdateContents(false);
+        }
 
-        public override string Hint(PlayerInteraction user) => open ? "Close drawer" : "Open drawer";
+        private void UpdateContents(bool visible)
+        {
+            if (contents != null && (!visible || !contents.GetComponent<QuestPickup>().Collected))
+                contents.SetActive(visible);
+            if (clue != null) clue.SetActive(visible);
+        }
+
+        public override string Hint(PlayerInteraction user) => combinationLock != null && !combinationLock.DrawerUnlocked
+            ? "Inspect study combination lock" : open ? "Close drawer" : "Open drawer";
 
         public override string Use(PlayerInteraction user)
         {
-            open = !open;
+            if (combinationLock != null && !combinationLock.DrawerUnlocked)
+                combinationLock.OpenCombination(this);
+            else
+                SetOpen(!open);
             return null;
+        }
+
+        internal void SetOpen(bool value)
+        {
+            open = value;
+            UpdateContents(open);
+            StateChanged?.Invoke(open);
         }
 
         private void Update()

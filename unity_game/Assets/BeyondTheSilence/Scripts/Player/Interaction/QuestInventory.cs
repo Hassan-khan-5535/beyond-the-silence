@@ -12,6 +12,8 @@ namespace BeyondTheSilence.Player
             !string.IsNullOrWhiteSpace(id) && id == id.Trim() && !string.IsNullOrWhiteSpace(label)
             && items.TryAdd(id, label);
 
+        internal bool Consume(string id) => items.Remove(id);
+
         public string Listing() => items.Count == 0 ? "Empty" : string.Join("\n", items.Values);
     }
 }

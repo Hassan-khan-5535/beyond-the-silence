@@ -146,6 +146,93 @@ namespace BeyondTheSilence.Tests
                 yield return Walk(0, 4);
             }
 
+            yield return Walk(0, 4.47f);
+            yield return Walk(-8.7f, 4.47f);
+            yield return Walk(-8.7f, 9.95f);
+            yield return Walk(-9.3f, 9.95f);
+            if (verifyRestart)
+            {
+                var ledger = GameObject.Find("Dining ledger").GetComponent<Collider>();
+                LookAt(ledger.bounds.center);
+                yield return null;
+                var screen = InputSystem.AddDevice<Touchscreen>();
+                try
+                {
+                    var point = (Vector2)Camera.main.WorldToScreenPoint(ledger.bounds.center);
+                    Touch(screen, 31, UnityEngine.InputSystem.TouchPhase.Began, point);
+                    yield return null;
+                    Touch(screen, 31, UnityEngine.InputSystem.TouchPhase.Ended, point);
+                    yield return null;
+                    yield return null;
+                    Assert.That(InspectionNumbers(ui), Has.Length.EqualTo(3));
+                    Click(ui.Find("House note inspection"), "Close note");
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var prompt = Center(ui, "Context interaction");
+                    Touch(screen, 32, UnityEngine.InputSystem.TouchPhase.Began, prompt);
+                    yield return null;
+                    Touch(screen, 32, UnityEngine.InputSystem.TouchPhase.Ended, prompt);
+                    yield return null;
+                    yield return null;
+                }
+                finally
+                {
+                    InputSystem.RemoveDevice(screen);
+                }
+            }
+            else
+                yield return Use("Dining ledger");
+            string combination = InspectionNumbers(ui);
+            Assert.That(combination, Has.Length.EqualTo(3));
+            Click(ui.Find("House note inspection"), "Close note");
+            yield return null;
+            yield return Walk(-8.7f, 9.95f);
+            yield return Walk(-8.7f, 4.47f);
+            yield return Walk(0, 4.47f);
+
+            yield return Walk(0, 9);
+            yield return Walk(-5.85f, 9);
+            yield return Walk(-5.85f, 9.65f);
+            yield return Use("Kitchen maintenance note");
+            string breakers = InspectionNumbers(ui);
+            Assert.That(breakers, Has.Length.EqualTo(3));
+            Click(ui.Find("House note inspection"), "Close note");
+            yield return null;
+            yield return Walk(-5.85f, 9);
+            yield return Walk(0, 9);
+
+            yield return Walk(5.35f, 9);
+            yield return Walk(5.35f, 10.45f);
+            yield return Use("Ground wash cabinet cupboard");
+            for (int i = 0; i < 35; i++) yield return null;
+            yield return Use("False panel face");
+            Assert.That(GameObject.Find("Loose diary page"), Is.Null, "The false panel requires the study key.");
+            yield return Walk(5.35f, 9);
+            yield return Walk(0, 9);
+
+            yield return ClimbDiningStair();
+            yield return Walk(4.2f, 6.15f);
+            yield return Walk(4.2f, 2.65f);
+            yield return Use("Drawer front");
+            var study = ui.Find("Study lock inspection");
+            Assert.That(study.gameObject.activeInHierarchy, Is.True);
+            for (int i = 0; i < 3; i++) Click(study, "0");
+            Assert.That(house.DrawerUnlocked, Is.False);
+            Assert.That(GameObject.Find("Small compartment key"), Is.Null);
+            foreach (char digit in combination) Click(study, digit.ToString());
+            Assert.That(house.DrawerUnlocked, Is.True);
+            for (int i = 0; i < 35; i++) yield return null;
+            yield return Use("Folded drawer letter");
+            Assert.That(ui.Find("House note inspection").gameObject.activeInHierarchy, Is.True);
+            Click(ui.Find("House note inspection"), "Close note");
+            yield return Use("Small compartment key");
+            Assert.That(interaction.Inventory.Contains(HouseObjectives.CompartmentKeyId), Is.True);
+            yield return Walk(4.2f, 6.15f);
+            yield return DescendServiceStair();
+
+            if (!verifyRestart) yield return CollectLoosePage(ui);
+            string middle = pageDigit;
+
             var key = GameObject.Find("Basement key").transform.position;
             var fuse = GameObject.Find("Replacement fuse").transform.position;
             AssertSurfaceContact("Basement key");
@@ -165,6 +252,17 @@ namespace BeyondTheSilence.Tests
             yield return CollectAtSite("Replacement fuse", fuse);
             yield return Walk(0, 10.5f);
             yield return Use("Fuse box");
+            Assert.That(house.FuseInstalled, Is.True);
+            Assert.That(house.PowerRestored, Is.False);
+            var breakerPanel = ui.Find("Breaker inspection");
+            Assert.That(breakerPanel.gameObject.activeInHierarchy, Is.True);
+            // An incorrect second switch must clear the first successful switch.
+            Click(breakerPanel, breakers[0].ToString());
+            Click(breakerPanel, breakers[2].ToString());
+            Assert.That(house.FuseInstalled && interaction.Inventory.Contains(HouseObjectives.FuseId), Is.True);
+            Assert.That(house.PowerRestored, Is.False);
+            foreach (char digit in breakers) Click(breakerPanel, digit.ToString());
+            yield return null;
             Assert.That(house.PowerRestored, Is.True);
             Assert.That(GameObject.Find("Restored hall light").GetComponent<Light>().enabled, Is.True);
             yield return Use("Basement door");
@@ -180,8 +278,14 @@ namespace BeyondTheSilence.Tests
             Assert.That(book.gameObject.activeInHierarchy, Is.True);
             string clue = System.Array.Find(book.GetComponentsInChildren<UnityEngine.UI.Text>(),
                 label => label.text.Contains("front keypad")).text;
-            string code = string.Concat(System.Linq.Enumerable.Where(clue, char.IsDigit));
-            Assert.That(code, Has.Length.EqualTo(3));
+            string ends = string.Concat(System.Linq.Enumerable.Where(clue, char.IsDigit));
+            if (verifyRestart)
+                Assert.That(ends, Has.Length.EqualTo(2), "The main diary must withhold the middle digit until the page is found.");
+            else
+            {
+                Assert.That(ends, Has.Length.EqualTo(3));
+                Assert.That(ends[2].ToString(), Is.EqualTo(middle));
+            }
             Vector3 diaryPosition = player.transform.position;
             Keys(Key.W);
             for (int i = 0; i < 10; i++) yield return null;
@@ -196,8 +300,17 @@ namespace BeyondTheSilence.Tests
             yield return Walk(0, 1);
             Assert.That(player.transform.position.y, Is.EqualTo(0).Within(.12f));
 
-            yield return Use("Exit keypad");
             var keypad = ui.Find("Front keypad");
+            if (verifyRestart)
+            {
+                yield return Use("Exit keypad");
+                Assert.That(keypad.gameObject.activeInHierarchy, Is.False);
+                yield return CollectLoosePage(ui);
+                middle = pageDigit;
+                yield return Walk(0, 1);
+            }
+            string code = $"{ends[0]}{middle}{ends[1]}";
+            yield return Use("Exit keypad");
             Assert.That(keypad.gameObject.activeInHierarchy, Is.True);
             if (verifyRestart)
             {
@@ -222,7 +335,7 @@ namespace BeyondTheSilence.Tests
             Assert.That(exit.IsOpen, Is.True);
             foreach (string id in new[] { HouseObjectives.FlashlightId, HouseObjectives.KeyId, HouseObjectives.FuseId, HouseObjectives.DiaryId })
                 Assert.That(interaction.Inventory.Contains(id), Is.True, id);
-            Assert.That(interaction.Inventory.Count, Is.EqualTo(4));
+            Assert.That(interaction.Inventory.Count, Is.EqualTo(6));
 
             Aim(new Vector3(0, 0, -1.65f));
             Keys(Key.W);
@@ -245,6 +358,90 @@ namespace BeyondTheSilence.Tests
             Assert.That(newInteraction.Inventory.Count, Is.Zero);
             Assert.That(newInteraction.Flashlight.IsAvailable, Is.False);
             Assert.That(GameObject.Find("Basement key"), Is.Not.Null);
+        }
+
+        private string pageDigit;
+
+        private IEnumerator CollectLoosePage(Transform ui)
+        {
+            yield return Walk(0, 9);
+            yield return Walk(5.35f, 9);
+            yield return Walk(5.35f, 10.45f);
+            yield return Use("False panel face");
+            for (int i = 0; i < 35; i++) yield return null;
+            yield return Use("Loose diary page");
+            pageDigit = InspectionNumbers(ui);
+            Assert.That(pageDigit, Has.Length.EqualTo(1));
+            Assert.That(Object.FindFirstObjectByType<HouseObjectives>().HasPage, Is.True);
+            Click(ui.Find("House note inspection"), "Close note");
+            yield return null;
+            yield return Walk(5.35f, 9);
+            yield return Walk(0, 9);
+        }
+
+        private static string InspectionNumbers(Transform ui)
+        {
+            var panel = ui.Find("House note inspection");
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            var text = panel.GetComponentInChildren<UnityEngine.UI.Text>().text;
+            return string.Concat(System.Linq.Enumerable.Where(text, char.IsDigit));
+        }
+
+        [UnityTest]
+        public IEnumerator InventoryBatteriesAndFirstAidRespectSurvivalLimits()
+        {
+            yield return Use("Flashlight pickup");
+            yield return Tap(Key.F);
+            var interaction = Camera.main.GetComponent<PlayerInteraction>();
+            var vitals = player.GetComponent<PlayerVitals>();
+            var battery = GameObject.Find("Spare battery A").GetComponent<HouseSupply>();
+            Vector3 site = battery.transform.position;
+            if (site.x < -8)
+                yield return CollectAtSite(battery.name, site);
+            else
+            {
+                yield return Walk(0, 9f);
+                yield return Walk(-5.7f, 9f);
+                yield return Walk(-5.7f, 10.8f);
+                yield return Use(battery.name);
+                Assert.That(battery.gameObject.activeSelf, Is.False);
+                yield return Walk(-5.7f, 9f);
+                yield return Walk(0, 9f);
+            }
+            yield return Walk(0, 9f);
+            yield return Walk(5.35f, 9f);
+            yield return Walk(5.35f, 10.45f);
+            var firstAid = GameObject.Find("First-aid kit bathroom").GetComponent<HouseSupply>();
+            yield return Use(firstAid.name);
+            Assert.That(interaction.Inventory.Contains(firstAid.Id), Is.True);
+            yield return Tap(Key.F);
+            yield return Tap(Key.Tab);
+            var panel = player.Input.GetComponent<SandboxInputDemo>().SafeArea.Find("Quest panel/Supply actions");
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            var heal = panel.Find("First aid action/Use first aid").GetComponent<UnityEngine.UI.Button>();
+            Assert.That(heal.interactable, Is.False);
+            heal.onClick.Invoke();
+            Assert.That(interaction.Inventory.Contains(firstAid.Id), Is.True);
+            vitals.ApplyDamage(12f);
+            yield return null;
+            Assert.That(heal.interactable, Is.True);
+            heal.onClick.Invoke();
+            Assert.That(vitals.Health, Is.EqualTo(PlayerVitals.MaxHealth));
+            Assert.That(interaction.Inventory.Contains(firstAid.Id), Is.False);
+            Assert.That(interaction.Flashlight.Charge, Is.LessThan(1f));
+            panel.Find("Battery action/Use battery").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(interaction.Flashlight.Charge, Is.EqualTo(1f));
+            Assert.That(interaction.Inventory.Contains(battery.Id), Is.False);
+            yield return Tap(Key.Tab);
+            yield return Walk(5.35f, 9f);
+            yield return Walk(0, 9f);
+            yield return ClimbDiningStair();
+            yield return Walk(-6.6f, 6.15f);
+            yield return Walk(-6.6f, 9.25f);
+            yield return Walk(-5.5f, 10.18f);
+            var upperKit = GameObject.Find("First-aid kit upper washstand").GetComponent<HouseSupply>();
+            yield return Use(upperKit.name);
+            Assert.That(interaction.Inventory.Contains(upperKit.Id), Is.True);
         }
 
         private IEnumerator CollectAtSite(string name, Vector3 point)
@@ -644,9 +841,10 @@ namespace BeyondTheSilence.Tests
         {
             var fixture = GameObject.Find(name);
             var box = fixture.GetComponent<Collider>();
-            LookAt(box != null ? box.bounds.center : fixture.transform.position);
+            var childCollider = box == null ? fixture.GetComponentInChildren<Collider>() : box;
+            LookAt(childCollider != null ? childCollider.bounds.center : fixture.transform.position);
             yield return null;
-            if (fixture.GetComponent<QuestPickup>() != null || name == "Diary")
+            if (fixture.GetComponent<QuestPickup>() != null || fixture.GetComponent<HouseNote>() != null || fixture.GetComponent<HouseSupply>() != null || name == "Diary")
             {
                 var camera = Camera.main.transform;
                 var hits = Physics.RaycastAll(camera.position, camera.forward, 2.5f,

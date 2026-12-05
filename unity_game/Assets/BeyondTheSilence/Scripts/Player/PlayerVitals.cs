@@ -5,7 +5,8 @@ namespace BeyondTheSilence.Player
 {
     public sealed class PlayerVitals : MonoBehaviour
     {
-        public float Health { get; private set; } = 100f;
+        public const float MaxHealth = 100f;
+        public float Health { get; private set; } = MaxHealth;
         public float Stamina { get; private set; } = 100f;
         public bool Exhausted { get; private set; }
         public bool IsDead => Health == 0f;
@@ -21,6 +22,13 @@ namespace BeyondTheSilence.Player
                 GetComponent<PlayerController>().enabled = false;
                 Died?.Invoke();
             }
+        }
+
+        public bool TryHeal(float amount)
+        {
+            if (!(amount > 0f) || IsDead || Health >= MaxHealth || Time.timeScale <= 0f) return false;
+            Health = Mathf.Min(MaxHealth, Health + amount);
+            return true;
         }
 
         internal void UpdateStamina(bool sprinting, bool sprintHeld, float dt)
