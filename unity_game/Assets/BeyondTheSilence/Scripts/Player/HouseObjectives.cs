@@ -19,6 +19,7 @@ namespace BeyondTheSilence.Player
 
         [SerializeField] private int seed = -1;
         [SerializeField] private HouseAnchor[] itemSites;
+        [SerializeField] private HouseAnchor[] upperItemSites;
         [SerializeField] private QuestPickup basementKey;
         [SerializeField] private QuestPickup fuse;
         [SerializeField] private SlidingDoor basementDoor;
@@ -31,12 +32,14 @@ namespace BeyondTheSilence.Player
         private GameObject keypad;
         private Text keypadText;
         private GameObject completion;
+        private GameObject diary;
         private Text completionText;
         private Transform keypadTarget;
         private string digits = "";
         private float startedAt;
         private bool initialized;
         private bool restarting;
+        private bool keyUpstairs;
         public int RunSeed { get; private set; }
         public bool PowerRestored { get; private set; }
         public bool ExitUnlocked { get; private set; }
@@ -48,9 +51,11 @@ namespace BeyondTheSilence.Player
             {
                 if (Completed) return "Escaped the house";
                 if (!interaction.Flashlight.IsAvailable) return "Find the flashlight by the entrance";
-                if (!interaction.Inventory.Contains(FuseId)) return "Find the fuse upstairs";
+                if (!interaction.Inventory.Contains(FuseId))
+                    return keyUpstairs ? "Find the fuse downstairs" : "Find the fuse upstairs";
                 if (!PowerRestored) return "Restore power at the hall fuse box";
-                if (!interaction.Inventory.Contains(KeyId)) return "Find the basement key upstairs";
+                if (!interaction.Inventory.Contains(KeyId))
+                    return keyUpstairs ? "Find the basement key upstairs" : "Find the basement key downstairs";
                 if (!basementDoor.IsOpen) return "Unlock the basement door";
                 if (!interaction.Inventory.Contains(DiaryId)) return "Find the diary in the basement";
                 if (!ExitUnlocked) return "Enter the diary code at the front keypad";
@@ -63,6 +68,8 @@ namespace BeyondTheSilence.Player
             if (!initialized)
                 Begin(seed >= 0 ? seed : Guid.NewGuid().GetHashCode() & int.MaxValue);
             var demo = GetComponent<SandboxInputDemo>();
+            player.Input.WorldTapsEnabled = true;
+            CreateDiary(demo);
             keypad = Panel(demo, "Front keypad");
             keypadText = demo.Label("Enter code", keypad.transform, new Vector2(0, .77f), Vector2.one);
             for (int i = 0; i < 9; i++)
@@ -91,11 +98,11 @@ namespace BeyondTheSilence.Player
             RunSeed = runSeed;
             startedAt = Time.time;
             var random = new System.Random(runSeed);
-            int keySite = random.Next(itemSites.Length);
-            int fuseSite = (keySite + 1 + random.Next(itemSites.Length - 1)) % itemSites.Length;
-            Vector3 height = Vector3.up * 1.05f;
-            basementKey.transform.position = itemSites[keySite].transform.position + height;
-            fuse.transform.position = itemSites[fuseSite].transform.position + height;
+            var groundSite = itemSites[random.Next(itemSites.Length)];
+            var upperSite = upperItemSites[random.Next(upperItemSites.Length)];
+            keyUpstairs = random.Next(2) == 0;
+            basementKey.SeatOn((keyUpstairs ? upperSite : groundSite).transform.position);
+            fuse.SeatOn((keyUpstairs ? groundSite : upperSite).transform.position);
             interaction = Camera.main.GetComponent<PlayerInteraction>();
             player = interaction.GetComponentInParent<PlayerController>();
             interaction.Flashlight.SetAvailable(false);
@@ -105,6 +112,25 @@ namespace BeyondTheSilence.Player
         {
             PowerRestored = true;
             poweredLight.enabled = true;
+        }
+
+        public bool DiaryOpen { get; private set; }
+
+        internal void OpenDiary()
+        {
+            if (DiaryOpen || !interaction.Inventory.Contains(DiaryId)) return;
+            DiaryOpen = true;
+            interaction.WorldInteractionBlocked = true;
+            player.Input.SetInspection(true);
+            diary.SetActive(true);
+        }
+
+        private void CloseDiary()
+        {
+            DiaryOpen = false;
+            diary.SetActive(false);
+            player.Input.SetInspection(false);
+            interaction.WorldInteractionBlocked = false;
         }
 
         internal void OpenKeypad(Transform target)
@@ -150,6 +176,14 @@ namespace BeyondTheSilence.Player
 
         private void LateUpdate()
         {
+            if (DiaryOpen)
+            {
+                if (!player.isActiveAndEnabled ||
+                    (!player.Input.IsPaused && (player.Input.Pressed & InputPress.Interact) != 0))
+                    CloseDiary();
+                else
+                    diary.SetActive(!player.Input.IsPaused);
+            }
             if (keypadTarget != null)
             {
                 if (!IsNearKeypad() || !player.isActiveAndEnabled)
@@ -163,6 +197,9 @@ namespace BeyondTheSilence.Player
                 return;
             Completed = true;
             CompletionSeconds = Time.time - startedAt;
+#if DEVELOPMENT_BUILD
+            Debug.Log($"[BTS] House escape completed. Seed {RunSeed}, elapsed {CompletionSeconds:F1} s.");
+#endif
             player.enabled = false;
             interaction.WorldInteractionBlocked = true;
             completionText.text = $"You escaped\nTime {TimeSpan.FromSeconds(CompletionSeconds):mm\\:ss}";
@@ -174,6 +211,38 @@ namespace BeyondTheSilence.Player
             if (!Completed || restarting) return;
             restarting = true;
             SceneManager.LoadSceneAsync(gameObject.scene.buildIndex);
+        }
+
+        private void CreateDiary(SandboxInputDemo demo)
+        {
+            var overlay = SandboxInputDemo.CreateRect("Diary inspection", demo.SafeArea, Vector2.zero, Vector2.one);
+            overlay.gameObject.AddComponent<Image>().color = new Color(.04f, .025f, .016f, .88f);
+            diary = overlay.gameObject;
+            var cover = SandboxInputDemo.CreateRect("Leather cover", overlay, new Vector2(.16f, .19f), new Vector2(.84f, .89f));
+            cover.gameObject.AddComponent<Image>().color = new Color(.22f, .103f, .054f);
+            Page(.02f, .495f, new Color(.81f, .72f, .54f),
+                "7 November\n\nThe bulb in the hall went out again.\nI left the spare fuse where it can be found.");
+            Page(.505f, .98f, new Color(.87f, .79f, .62f),
+                $"I changed the front keypad before bed.\n\n{ExitCode[0]}  ·  {ExitCode[1]}  ·  {ExitCode[2]}\n\nI can remember three numbers.\nI wish I could forget what I heard below.");
+            Button(demo, overlay, "Close diary", .41f, .045f, .59f, .155f, CloseDiary);
+            diary.SetActive(false);
+
+            void Page(float left, float right, Color paper, string message)
+            {
+                var page = SandboxInputDemo.CreateRect("Paper page", cover, new Vector2(left, .045f), new Vector2(right, .96f));
+                page.gameObject.AddComponent<Image>().color = paper;
+                for (int i = 1; i <= 11; i++)
+                {
+                    float row = i / 13f;
+                    var rule = SandboxInputDemo.CreateRect("Paper ruling", page, new Vector2(.08f, row), new Vector2(.92f, row + .003f));
+                    rule.gameObject.AddComponent<Image>().color = new Color(.25f, .17f, .10f, .14f);
+                }
+                var text = demo.Label(message, page, new Vector2(.10f, .10f), new Vector2(.90f, .90f));
+                text.color = new Color(.19f, .095f, .047f);
+                text.fontStyle = FontStyle.Italic;
+                text.alignment = TextAnchor.MiddleLeft;
+                text.resizeTextMaxSize = 27;
+            }
         }
 
         private static GameObject Panel(SandboxInputDemo demo, string name)

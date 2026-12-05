@@ -1,6 +1,6 @@
 # The Forgotten House asset manifest
 
-The assets below form the reusable library for the furnished house. The scene keeps its original structural geometry, navigation data and puzzle wiring. The door and puzzle render meshes are attached to the existing interaction objects. Added furniture and pickup stands use box colliders with local navigation carving.
+The assets below form the reusable library for the furnished house. The expanded scene reuses the original rooms and puzzle wiring. Existing door and puzzle render meshes remain attached to their interaction objects. New fixed furniture and stair geometry use simple collision volumes included in the scene navigation bake.
 
 Poly Haven applies CC0 1.0 to its assets. It permits modification, commercial Android distribution and redistribution of the asset files in the private source repository. Attribution is optional. Creator names are retained for provenance. Use the asset downloads themselves. The framed artwork has separate public-domain records in the asset register. [Poly Haven asset license](https://polyhaven.com/license) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
@@ -50,3 +50,7 @@ Sizes include files and Unity metadata within each asset folder. The table exclu
 The eight project-authored visual prefabs range from 36 to 252 triangles. The full addition, including prefab and folder metadata, is 5,787,572 bytes (5.52 MiB). The 19 original downloads total 8,582,712 bytes and are retained locally with the verified checksum manifest.
 
 The atmosphere polish directory adds 2,168,776 bytes (2.07 MiB), including metadata. It contains six JPEG maps, 18 materials and 33 small meshes. The refreshed baked lighting folder occupies 2,073,760 bytes (1.98 MiB). The two framed prints use a 512 px cap. The plaster, wood and painted-pine derivatives use 1K maps. Both passes use the existing furniture library and keep the tubs and narrow side tables as simplified geometry.
+
+## Three-level house expansion
+
+The dining wing reuses the small wooden table and authored chairs. The upper level reuses the bed, cabinet, crate, and existing cottage artwork. The basement reuses the crates, cabinet, and matching concrete and metal surfaces. Built-in cube geometry supplies stairs, railings, open door casings, boarded window dressings, picture trim, work surfaces and utility fittings. The expansion adds scene instances using registered materials and refreshes the existing navigation and lighting bakes. The four lightmaps, probe data, reflection cubemap, and their metadata total 4,946,072 bytes.

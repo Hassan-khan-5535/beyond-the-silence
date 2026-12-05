@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BeyondTheSilence.Input
 {
-    internal enum TouchControl { Move, Look, Sprint, Crouch, Interact, Flashlight, Inventory, Pause }
+    internal enum TouchControl { Move, Look, Sprint, Crouch, Interact, Flashlight, Inventory, Pause, Context }
 
     internal sealed class MobileTouchTarget : MonoBehaviour
     {

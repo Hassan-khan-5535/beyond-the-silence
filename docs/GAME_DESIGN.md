@@ -2,7 +2,9 @@
 
 ## The Forgotten House
 
-The initial release is one complete abandoned-house chapter for Android, playable offline in approximately 10–15 minutes. The player explores in first person, solves three connected environmental puzzles, and escapes. Each solution provides access, an item, or information needed for the next step. Opening the exit and leaving the house completes the chapter.
+The initial release is one complete abandoned-house chapter for Android, designed for an offline playthrough of approximately 10–15 minutes. The player explores in first person, solves three connected environmental puzzles, and escapes. Each solution provides access, an item, or information needed for the next step. Opening the exit and leaving the house completes the chapter.
+
+The three levels give the search a progression from domestic rooms to the private upper floor and the basement utility areas. One seeded pickup lies on each inhabited floor. The dining and service stairs form a circuit through the upper hall. Two routes lead from the basement utility corridor to the secret room where the player finds the final clue. [Floor plan and objective route](HOUSE_GREYBOX.md)
 
 ## Player and threat
 

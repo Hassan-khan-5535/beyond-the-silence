@@ -64,7 +64,11 @@ namespace BeyondTheSilence.Player
             pauseOptions.SetActive(false);
             // Aim uses the full camera viewport, even with asymmetric safe-area insets.
             crosshair = demo.Label("+", safe.parent, new Vector2(.48f, .47f), new Vector2(.52f, .53f));
-            hint = demo.Label("", safe, new Vector2(.28f, .38f), new Vector2(.72f, .45f));
+            hint = demo.Label("", safe, new Vector2(.5f, .38f), new Vector2(.5f, .45f));
+            hint.name = "Context interaction";
+            hint.resizeTextForBestFit = false;
+            if (house != null)
+                input.BindContextPrompt(hint.gameObject);
             var background = SandboxInputDemo.CreateRect("Quest panel", safe, new Vector2(.29f, .31f), new Vector2(.71f, .73f));
             backdrop = background.gameObject;
             var image = backdrop.AddComponent<Image>();
@@ -119,7 +123,13 @@ namespace BeyondTheSilence.Player
             bool reading = visible && interaction.PanelText != null;
             backdrop.SetActive(reading);
             crosshair.enabled = visible && !reading;
-            hint.text = visible ? interaction.Hint : null;
+            hint.text = visible && !reading && interaction.Hint != null
+                ? (house != null ? "· " : "") + interaction.Hint
+                : null;
+            input.ContextSurface = visible && !reading ? interaction.HintSurface : null;
+            hint.raycastTarget = house != null && input.ContextSurface != null;
+            if (hint.text.Length != 0)
+                hint.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, hint.preferredWidth + 24);
             if (reading)
                 panel.text = interaction.PanelText;
         }

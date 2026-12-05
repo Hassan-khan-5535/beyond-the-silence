@@ -66,3 +66,11 @@ The user authorized necessary, individually licensed assets for this pass on 202
 The plaster downloads matched Poly Haven's source MD5 checksums, `3ca0d02e87ad5c6eb21efa4b05b7748e` (color) and `5419137dd937f95a849b884258fb8bb5` (normal). The museum IIIF endpoint required browser verification, so the public-domain reproductions came from the corresponding Commons file listings. [Sohlberg reproduction](https://commons.wikimedia.org/wiki/File:Sohlberg-Fiskerens_stue.jpg) · [Dupré reproduction](https://commons.wikimedia.org/wiki/File:Jules_Dupr%C3%A9_-_The_Cottage_by_the_Roadside%2C_Stormy_Sky_-_1894.1058_-_Art_Institute_of_Chicago.jpg)
 
 The Sohlberg reproduction carries the Public Domain Mark. The Dupré reproduction also carries a CC0 dedication. The recorded rights allow the edited prints to be shared in the private source repository and distributed in the Android build. The credits above document provenance.
+
+## Three-level house expansion
+
+The expansion reuses the registered Poly Haven surfaces and furniture, the registered cottage artwork, and project-authored props. Stairs, trim, furnishings, and utility fittings added directly to the scene use Unity primitive geometry and registered materials. The refreshed lighting and navigation assets are project-generated data. See the [asset manifest](docs/HOUSE_ASSET_MANIFEST.md#three-level-house-expansion) for room uses.
+
+## House accessibility and fixture interactions
+
+The door leaves reuse the registered Pine Door visual and brass material. The fuse box, drawer, wash cabinet, and slots use project-authored primitive geometry with the registered wood, metal, and utility surfaces. The diary uses Unity's existing built-in UI font and project-authored text and page styling. The navigation and lighting bake are project-generated data.

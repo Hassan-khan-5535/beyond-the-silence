@@ -34,6 +34,11 @@ namespace BeyondTheSilence.Input
             public int TouchId;
             public MobileTouchTarget Target;
             public Vector2 Position;
+            public Vector2 Start;
+            public double Started;
+            public bool Dragging;
+            public bool ControlsLook;
+            public Collider Context;
         }
 
         private readonly Dictionary<Finger, Capture> captures = new();
@@ -45,6 +50,10 @@ namespace BeyondTheSilence.Input
         private Vector2 touchMove;
         private Vector2 pendingLook;
         private InputPress pendingPresses;
+        private Vector2? pendingWorldTap;
+        private Collider pendingContextTap;
+        private const float TapSlop = 12f;
+        private const double TapSeconds = .45;
         private bool touchSprint;
         private bool appPaused;
         private bool appFocused = true;
@@ -60,6 +69,21 @@ namespace BeyondTheSilence.Input
         public bool SprintHeld { get; private set; }
         public InputPress Pressed { get; private set; }
         public bool IsPaused { get; private set; }
+        public bool WorldTapsEnabled { get; set; }
+        public Vector2? WorldTap { get; private set; }
+        public Collider ContextTap { get; private set; }
+        public Collider ContextSurface { get; set; }
+        public bool Inspecting { get; private set; }
+        public event Action<Vector2> WorldTapReleased;
+
+        public void BindContextPrompt(GameObject prompt) =>
+            prompt.AddComponent<MobileTouchTarget>().Bind(this, TouchControl.Context);
+
+        public void SetInspection(bool inspecting)
+        {
+            Inspecting = inspecting;
+            ClearInput();
+        }
 
         private bool IsAvailable => isActiveAndEnabled && appFocused && !appPaused;
 
@@ -144,6 +168,8 @@ namespace BeyondTheSilence.Input
             touchMove = Move = Vector2.zero;
             pendingLook = LookDelta = Vector2.zero;
             pendingPresses = Pressed = InputPress.None;
+            pendingWorldTap = WorldTap = null;
+            pendingContextTap = ContextTap = null;
             touchSprint = SprintHeld = false;
             blockMouseLook = true;
             needsNeutral.Clear();
@@ -166,6 +192,10 @@ namespace BeyondTheSilence.Input
             SprintHeld = touchSprint;
             Pressed = pendingPresses;
             pendingPresses = InputPress.None;
+            WorldTap = pendingWorldTap;
+            pendingWorldTap = null;
+            ContextTap = pendingContextTap;
+            pendingContextTap = null;
 
             if (desktop == null)
                 return;
@@ -174,6 +204,7 @@ namespace BeyondTheSilence.Input
             {
                 var held = pair.Value.IsPressed();
                 if (IsArmed(pair.Value, held) && (!IsPaused || pair.Key == InputPress.Pause) &&
+                    (!Inspecting || pair.Key is InputPress.Interact or InputPress.Pause) &&
                     pair.Value.WasPressedThisFrame())
                     Pressed |= pair.Key;
             }
@@ -186,7 +217,7 @@ namespace BeyondTheSilence.Input
             var rightMouse = Mouse.current?.rightButton.isPressed ?? false;
             if (!rightMouse)
                 blockMouseLook = false;
-            if (IsPaused)
+            if (IsPaused || Inspecting)
                 return;
 
             if (!HasCapture(TouchControl.Move) && moveArmed)
@@ -223,10 +254,19 @@ namespace BeyondTheSilence.Input
 
             var touch = finger.currentTouch;
             var target = HitTarget(touch.screenPosition);
-            if (target == null || HasCapture(target.Control) || (IsPaused && target.Control != TouchControl.Pause))
+            var control = target?.Control;
+            bool openWorld = WorldTapsEnabled && target == null && hits.Count == 0 && !IsPaused && !Inspecting;
+            if ((!openWorld && target == null) ||
+                (target != null && HasCapture(target.Control) && !(WorldTapsEnabled && control == TouchControl.Look))
+                || (IsPaused && target.Control != TouchControl.Pause)
+                || (Inspecting && target.Control is not (TouchControl.Pause or TouchControl.Interact)))
                 return;
 
-            captures.Add(finger, new Capture { TouchId = touch.touchId, Target = target, Position = touch.screenPosition });
+            captures.Add(finger, new Capture { TouchId = touch.touchId, Target = target, Position = touch.screenPosition,
+                Start = touch.screenPosition, Started = touch.time,
+                ControlsLook = control == TouchControl.Look && !HasCapture(TouchControl.Look),
+                Context = control == TouchControl.Context ? ContextSurface : null });
+            if (target == null) return;
             if (target.Control == TouchControl.Move)
                 touchMove = target.ReadJoystick(touch.screenPosition);
             if (target.Control == TouchControl.Sprint)
@@ -239,10 +279,17 @@ namespace BeyondTheSilence.Input
             if (!captures.TryGetValue(finger, out var capture) || capture.TouchId != touch.touchId)
                 return;
 
-            if (capture.Target.Control == TouchControl.Move)
+            if (capture.Target?.Control == TouchControl.Move)
                 touchMove = capture.Target.ReadJoystick(touch.screenPosition);
-            if (capture.Target.Control == TouchControl.Look)
+            var control = capture.Target?.Control;
+            if (capture.ControlsLook && (!WorldTapsEnabled || capture.Dragging))
                 pendingLook += ScaleLook(touch.screenPosition - capture.Position);
+            else if (!capture.Dragging && ScaleLook(touch.screenPosition - capture.Start).sqrMagnitude > TapSlop * TapSlop)
+            {
+                capture.Dragging = true;
+                if (capture.ControlsLook)
+                    pendingLook += ScaleLook(touch.screenPosition - capture.Start);
+            }
             capture.Position = touch.screenPosition;
         }
 
@@ -254,20 +301,35 @@ namespace BeyondTheSilence.Input
 
             var canceled = touch.phase != TouchPhase.Ended;
             Release(finger, capture, canceled);
-            var press = capture.Target.Press;
-            if (!canceled && press != InputPress.None && HitTarget(touch.screenPosition) == capture.Target)
+            if (canceled) return;
+            var end = HitTarget(touch.screenPosition);
+            var press = capture.Target?.Press ?? InputPress.None;
+            if (press != InputPress.None && end == capture.Target)
                 pendingPresses |= press;
+            else if (WorldTapsEnabled && !IsPaused && !Inspecting && !capture.Dragging
+                && touch.time - capture.Started <= TapSeconds
+                && ScaleLook(touch.screenPosition - capture.Start).sqrMagnitude <= TapSlop * TapSlop)
+            {
+                if (capture.Context != null && end == capture.Target && capture.Context == ContextSurface)
+                    pendingContextTap = capture.Context;
+                else if ((capture.Target == null || capture.Target.Control == TouchControl.Look)
+                    && (end == null ? hits.Count == 0 : end.Control == TouchControl.Look))
+                {
+                    pendingWorldTap = touch.screenPosition;
+                    WorldTapReleased?.Invoke(touch.screenPosition);
+                }
+            }
         }
 
         private void Release(Finger finger, Capture capture, bool canceled)
         {
             captures.Remove(finger);
-            switch (capture.Target.Control)
+            switch (capture.Target?.Control)
             {
                 case TouchControl.Move:
                     touchMove = Move = Vector2.zero;
                     break;
-                case TouchControl.Look when canceled:
+                case TouchControl.Look when canceled && capture.ControlsLook:
                     pendingLook = LookDelta = Vector2.zero;
                     break;
                 case TouchControl.Sprint:
@@ -278,12 +340,20 @@ namespace BeyondTheSilence.Input
 
         internal void CancelTarget(MobileTouchTarget target)
         {
-            foreach (var pair in captures)
+            // The look area may own more than one finger while world tapping is enabled.
+            while (true)
             {
-                if (pair.Value.Target != target)
-                    continue;
-                Release(pair.Key, pair.Value, canceled: true);
-                break;
+                Finger finger = null;
+                Capture captured = null;
+                foreach (var pair in captures)
+                {
+                    if (pair.Value.Target != target) continue;
+                    finger = pair.Key;
+                    captured = pair.Value;
+                    break;
+                }
+                if (captured == null) break;
+                Release(finger, captured, canceled: true);
             }
             pendingPresses &= ~target.Press;
             Pressed &= ~target.Press;
@@ -292,13 +362,14 @@ namespace BeyondTheSilence.Input
         private bool HasCapture(TouchControl control)
         {
             foreach (var capture in captures.Values)
-                if (capture.Target.Control == control)
+                if (capture.Target?.Control == control && (control != TouchControl.Look || capture.ControlsLook))
                     return true;
             return false;
         }
 
         private MobileTouchTarget HitTarget(Vector2 position)
         {
+            hits.Clear();
             var system = EventSystem.current;
             if (system == null)
                 return null;
@@ -308,7 +379,6 @@ namespace BeyondTheSilence.Input
                 pointer = new PointerEventData(system);
             }
             pointer.position = position;
-            hits.Clear();
             system.RaycastAll(pointer, hits);
             if (hits.Count == 0)
                 return null;
