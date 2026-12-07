@@ -94,7 +94,10 @@ namespace BeyondTheSilence.Player
         {
             string note = target.Use(this, surface);
             if (!string.IsNullOrEmpty(note))
+            {
+                HouseAudio.World(this, HouseCue.Paper, surface.bounds.center);
                 PanelText = note + "\n\nInteract to close";
+            }
         }
 
         internal void RefreshInventory()

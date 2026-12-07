@@ -29,6 +29,7 @@ namespace BeyondTheSilence.Player
             Open = true;
             enabled = true;
             CoverOpened?.Invoke();
+            HouseAudio.World(this, HouseCue.FuseCover, cover.position);
         }
 
         public void InsertFuse()
@@ -39,6 +40,7 @@ namespace BeyondTheSilence.Player
             fuse.gameObject.SetActive(true);
             enabled = true;
             FuseInserted?.Invoke();
+            HouseAudio.World(this, HouseCue.FuseInsert, fuse.position);
         }
 
         private void Update()

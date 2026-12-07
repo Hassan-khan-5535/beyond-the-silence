@@ -76,16 +76,19 @@ namespace BeyondTheSilence.Player
         private void EnterCombination(string digit)
         {
             if (!AcceptsInput(combinationPanel) || DrawerUnlocked) return;
+            HouseAudio.World(this, HouseCue.Keypad, currentDrawer.transform.position);
             combinationAttempt += digit;
             combinationText.text = combinationAttempt;
             if (combinationAttempt.Length < StudyCode.Length) return;
             if (combinationAttempt != StudyCode)
             {
                 combinationAttempt = "";
+                HouseAudio.World(this, HouseCue.PuzzleWrong, currentDrawer.transform.position);
                 combinationText.text = "Wrong combination. Try again.";
                 return;
             }
             DrawerUnlocked = true;
+            HouseAudio.World(this, HouseCue.PuzzleRight, currentDrawer.transform.position);
             currentDrawer.SetOpen(true);
             DrawerUnlockedEvent?.Invoke();
             CloseInspection();
@@ -96,6 +99,9 @@ namespace BeyondTheSilence.Player
             if (!AcceptsInput(breakerPanel) || !FuseInstalled || PowerRestored) return;
             bool correct = BreakerOrder[breakerProgress] == '0' + number;
             breakerProgress = correct ? breakerProgress + 1 : 0;
+            Vector3 fuseBox = new Vector3(1.62f, 1.43f, 10.4f);
+            HouseAudio.World(this, HouseCue.Breaker, fuseBox);
+            if (!correct) HouseAudio.World(this, HouseCue.PuzzleWrong, fuseBox);
             if (breakerProgress == BreakerOrder.Length)
             {
                 RestorePower();
@@ -205,6 +211,7 @@ namespace BeyondTheSilence.Player
             interaction.Inventory.Consume(supply.Id);
             interaction.RefreshInventory();
             SupplyUsed?.Invoke(kind);
+            HouseAudio.Local(this, kind == HouseSupply.Kind.Battery ? HouseCue.Battery : HouseCue.FirstAid);
         }
     }
 }

@@ -36,6 +36,7 @@ namespace BeyondTheSilence.Player
                 case Kind.Flashlight:
                     user.Inventory.Collect(HouseObjectives.FlashlightId, "Flashlight");
                     user.Flashlight.SetAvailable(true);
+                    HouseAudio.World(this, HouseCue.Pickup);
                     gameObject.SetActive(false);
                     break;
                 case Kind.FuseBox:
@@ -59,11 +60,14 @@ namespace BeyondTheSilence.Player
                     break;
                 case Kind.Diary:
                     user.Inventory.Collect(HouseObjectives.DiaryId, "Diary");
+                    if (!house.DiaryOpen) HouseAudio.World(this, HouseCue.Paper);
                     house.OpenDiary();
                     break;
                 case Kind.Keypad:
                     if (house.PowerRestored && !house.ExitUnlocked && house.HasPage && user.Inventory.Contains(HouseObjectives.DiaryId))
                         house.OpenKeypad(transform);
+                    else if (!house.ExitUnlocked)
+                        HouseAudio.World(this, HouseCue.DoorLocked);
                     break;
             }
             return null;

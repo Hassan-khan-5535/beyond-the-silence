@@ -25,6 +25,7 @@ namespace BeyondTheSilence.Player
                 user.Inventory.Collect(HouseObjectives.PageId, "Loose diary page");
                 gameObject.SetActive(false);
             }
+            HouseAudio.World(this, HouseCue.Paper);
             house.Read(kind switch
             {
                 Kind.StudyClue => house.StudyClue,

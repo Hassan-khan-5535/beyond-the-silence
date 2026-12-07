@@ -16,6 +16,9 @@ namespace BeyondTheSilence.Player
         {
             if (user.Inventory.Collect(stableId, displayName) || user.Inventory.Contains(stableId))
             {
+                if (!Collected)
+                    HouseAudio.World(this, stableId == HouseObjectives.KeyId || stableId == HouseObjectives.CompartmentKeyId
+                        ? HouseCue.KeyPickup : HouseCue.Pickup);
                 Collected = true;
                 gameObject.SetActive(false);
             }

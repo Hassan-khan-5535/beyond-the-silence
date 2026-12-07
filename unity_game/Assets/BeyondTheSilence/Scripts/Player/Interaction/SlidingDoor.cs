@@ -22,12 +22,18 @@ namespace BeyondTheSilence.Player
 
         public override string Use(PlayerInteraction user)
         {
-            if (!IsOpen && CanOpen(user.Inventory))
+            if (IsOpen) return null;
+            var origin = GetComponent<BoxCollider>().bounds.center;
+            if (CanOpen(user.Inventory))
             {
+                if (!string.IsNullOrEmpty(requiredKeyId)) HouseAudio.World(this, HouseCue.KeyUnlock, origin);
+                HouseAudio.World(this, keypadGate != null ? HouseCue.Exit : HouseCue.DoorOpen, origin);
                 // The shutter latches overhead, keeping the return path clear from both sides.
                 transform.position += Vector3.up * GetComponent<BoxCollider>().bounds.size.y;
                 IsOpen = true;
             }
+            else
+                HouseAudio.World(this, HouseCue.DoorLocked, origin);
             return null;
         }
     }

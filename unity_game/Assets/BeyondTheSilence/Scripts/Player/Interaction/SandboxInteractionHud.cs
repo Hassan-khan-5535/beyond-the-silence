@@ -28,6 +28,8 @@ namespace BeyondTheSilence.Player
         private string lastObjective;
         public event System.Action ReturnToMenuRequested;
 
+        private HouseAudioSettingsPanel audioSettings;
+
         private Text crosshair;
         private Text hint;
         private Text panel;
@@ -49,20 +51,29 @@ namespace BeyondTheSilence.Player
             status.name = "Survival status";
             var options = SandboxInputDemo.CreateRect("Pause options", safe, new Vector2(.28f, .34f), new Vector2(.72f, .69f));
             pauseOptions = options.gameObject;
-            var motionButton = PauseButton(demo, options, "Reduced motion", lightingQuality ? .70f : .55f, 1f);
+            var audio = HouseAudio.For(this);
+            if (audio)
+            {
+                options.anchorMin = new Vector2(.28f,.23f);
+                options.anchorMax = new Vector2(.72f,.77f);
+                audioSettings = new HouseAudioSettingsPanel(demo, audio);
+                PauseButton(demo, options, "Audio", .26f, .48f).onClick.AddListener(audioSettings.Open);
+            }
+            var motionButton = PauseButton(demo, options, "Reduced motion", audio ? .78f : lightingQuality ? .70f : .55f, 1f);
             motionLabel = motionButton.GetComponentInChildren<Text>();
             motionButton.onClick.AddListener(() => rig.SetReducedMotion(!rig.ReducedMotion));
             if (lightingQuality != null)
             {
-                var lightingButton = PauseButton(demo, options, "Lighting quality", .35f, .65f);
+                var lightingButton = PauseButton(demo, options, "Lighting quality", audio ? .52f : .35f, audio ? .74f : .65f);
                 lightingLabel = lightingButton.GetComponentInChildren<Text>();
                 lightingButton.onClick.AddListener(lightingQuality.Toggle);
             }
-            menuButton = PauseButton(demo, options, "Return to menu", 0f, lightingQuality ? .30f : .45f);
+            menuButton = PauseButton(demo, options, "Return to menu", 0f, audio ? .22f : lightingQuality ? .30f : .45f);
             menuButton.onClick.AddListener(() =>
             {
-                if (input.IsPaused)
-                    ReturnToMenuRequested?.Invoke();
+                if (!input.IsPaused || ReturnToMenuRequested == null) return;
+                audio?.BeginReturnToMenu();
+                ReturnToMenuRequested.Invoke();
             });
             pauseOptions.SetActive(false);
             // Aim uses the full camera viewport, even with asymmetric safe-area insets.
@@ -123,7 +134,9 @@ namespace BeyondTheSilence.Player
         private void LateUpdate()
         {
             UpdateStatus();
-            pauseOptions.SetActive(input.IsPaused && (house == null || !house.Completed));
+            if (!input.IsPaused && audioSettings != null && audioSettings.Visible) audioSettings.Close();
+            pauseOptions.SetActive(input.IsPaused && (house == null || !house.Completed)
+                && (audioSettings == null || !audioSettings.Visible));
             if (input.IsPaused)
             {
                 motionLabel.text = rig.ReducedMotion ? "Reduced motion on" : "Reduced motion off";

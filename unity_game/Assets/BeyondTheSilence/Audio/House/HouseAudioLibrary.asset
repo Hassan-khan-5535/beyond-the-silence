@@ -1,0 +1,237 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51040cd79f2a87846ae0061993645a50, type: 3}
+  m_Name: HouseAudioLibrary
+  m_EditorClassIdentifier: BeyondTheSilence.Player::BeyondTheSilence.Player.HouseAudioLibrary
+  credits: {fileID: 4900000, guid: 9cc93a957a0c2a344962249eb1216e21, type: 3}
+  mixer: {fileID: 24100000, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  groups:
+  - {fileID: 24300002, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  - {fileID: -2416150888174099683, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  - {fileID: -8047737659720191047, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  - {fileID: -686446159748457808, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  - {fileID: -6225779375542593950, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  - {fileID: -4908163850648754777, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  - {fileID: 7907130664681508297, guid: dd91d11165839cf48a05387b759a0ed5, type: 2}
+  cues:
+  - name: 0
+    bus: 3
+    gain: 0.57
+    variants:
+    - {fileID: 8300000, guid: e69d3445ef82a844e904ef481de480f0, type: 3}
+    - {fileID: 8300000, guid: c6f91cd03d3e28744aa2f57359116320, type: 3}
+    - {fileID: 8300000, guid: ce3b4b5e92d8ff74eb63731b2e68e048, type: 3}
+    - {fileID: 8300000, guid: ae283cb4785a2c44f9677e3050073a43, type: 3}
+  - name: 1
+    bus: 3
+    gain: 0.51
+    variants:
+    - {fileID: 8300000, guid: 1664efc88e49c664cbab19e3889e5547, type: 3}
+    - {fileID: 8300000, guid: 7463f1728ca7e764fb4f3998f65aa55d, type: 3}
+    - {fileID: 8300000, guid: 8e7b824a29a02b641aa09beca34f4480, type: 3}
+    - {fileID: 8300000, guid: c9fcf674f71818241baed34449f19927, type: 3}
+  - name: 2
+    bus: 3
+    gain: 0.55
+    variants:
+    - {fileID: 8300000, guid: 9c410cb4c5f5c634eb08b31b0df31563, type: 3}
+    - {fileID: 8300000, guid: bafc61e320d8f474286b774d1b1144d3, type: 3}
+    - {fileID: 8300000, guid: 9305795df5b552e4da44cf04215724b2, type: 3}
+    - {fileID: 8300000, guid: 3a787f38dc3aba44a95e1e09391f0ac0, type: 3}
+  - name: 3
+    bus: 3
+    gain: 0.31
+    variants:
+    - {fileID: 8300000, guid: 95e302e5335db674593caebbfcbfb9d0, type: 3}
+  - name: 4
+    bus: 3
+    gain: 0.29
+    variants:
+    - {fileID: 8300000, guid: c9d053cfb363210418ce76715ab04136, type: 3}
+  - name: 5
+    bus: 3
+    gain: 0.54
+    variants:
+    - {fileID: 8300000, guid: 79a98378962ae6a468173d5a71aaa136, type: 3}
+  - name: 6
+    bus: 3
+    gain: 0.6
+    variants:
+    - {fileID: 8300000, guid: 5c4d54de388b7fa4086fad9ec31a7333, type: 3}
+  - name: 7
+    bus: 4
+    gain: 0.57
+    variants:
+    - {fileID: 8300000, guid: 50d5dbc26ff5c7741b37faa4d21f41d3, type: 3}
+    - {fileID: 8300000, guid: 276f14dda37bf94409611d40f99c3919, type: 3}
+  - name: 8
+    bus: 4
+    gain: 0.57
+    variants:
+    - {fileID: 8300000, guid: 610a4019486e49e41805c2adac87b558, type: 3}
+    - {fileID: 8300000, guid: a246ec350b0d4584ca108b52c113dce8, type: 3}
+  - name: 9
+    bus: 4
+    gain: 0.46
+    variants:
+    - {fileID: 8300000, guid: 62c2c56067abb2541b4efde1a7c9e60a, type: 3}
+  - name: 10
+    bus: 4
+    gain: 0.4
+    variants:
+    - {fileID: 8300000, guid: 43278bfa02e6d334ea15a6c13274e638, type: 3}
+    - {fileID: 8300000, guid: 319b5f592aa15a84182e1661d36ed9e7, type: 3}
+  - name: 11
+    bus: 4
+    gain: 0.44
+    variants:
+    - {fileID: 8300000, guid: e86bb6d34496b7748af14a2e201c7e93, type: 3}
+  - name: 12
+    bus: 4
+    gain: 0.53
+    variants:
+    - {fileID: 8300000, guid: 4d4ad68e0deb6804ab8ce067525f5e86, type: 3}
+  - name: 13
+    bus: 4
+    gain: 0.53
+    variants:
+    - {fileID: 8300000, guid: 7c63638d92c4ab44d831e8dd1de5d420, type: 3}
+  - name: 14
+    bus: 4
+    gain: 0.45
+    variants:
+    - {fileID: 8300000, guid: e4ed46a4d3804c64d8d0886b5341c9dc, type: 3}
+  - name: 15
+    bus: 4
+    gain: 0.45
+    variants:
+    - {fileID: 8300000, guid: a5a57d6b9a1b20b4e887d58eb5168d25, type: 3}
+  - name: 16
+    bus: 4
+    gain: 0.46
+    variants:
+    - {fileID: 8300000, guid: 3dd0afc7612262c45af7797de8e15ed7, type: 3}
+  - name: 17
+    bus: 4
+    gain: 0.44
+    variants:
+    - {fileID: 8300000, guid: bba829c561b4829438d215af3cbf2b7f, type: 3}
+  - name: 18
+    bus: 6
+    gain: 0.25
+    variants:
+    - {fileID: 8300000, guid: 591b09e0b3b44fa4a8a9b29f841815d0, type: 3}
+  - name: 19
+    bus: 4
+    gain: 0.34
+    variants:
+    - {fileID: 8300000, guid: ed2bd61354f21db45a963b36e24f2f9c, type: 3}
+  - name: 20
+    bus: 4
+    gain: 0.38
+    variants:
+    - {fileID: 8300000, guid: d9d266accad66374388d4ef9512a9da9, type: 3}
+  - name: 21
+    bus: 4
+    gain: 0.42
+    variants:
+    - {fileID: 8300000, guid: ccf979499acb14b429545f44f69c46c2, type: 3}
+  - name: 22
+    bus: 4
+    gain: 0.44
+    variants:
+    - {fileID: 8300000, guid: c9ed8ef5f37819b4b8930a570f4ee1f8, type: 3}
+  - name: 23
+    bus: 4
+    gain: 0.51
+    variants:
+    - {fileID: 8300000, guid: 9a9faa0f18e06cc49b0cc6a8a1e988f8, type: 3}
+  - name: 24
+    bus: 4
+    gain: 0.62
+    variants:
+    - {fileID: 8300000, guid: ed3408aec5edd2d4cbd4d2a4000e39c3, type: 3}
+  - name: 25
+    bus: 4
+    gain: 0.39
+    variants:
+    - {fileID: 8300000, guid: f07620f97ab22f14ca5daa89a475451e, type: 3}
+  - name: 26
+    bus: 5
+    gain: 0.43
+    variants:
+    - {fileID: 8300000, guid: a968278154a9c8e4ea455cf6fe3a1cb7, type: 3}
+  - name: 27
+    bus: 5
+    gain: 0.49
+    variants:
+    - {fileID: 8300000, guid: 3711d99ad32acf546a8f538eeed361bc, type: 3}
+  - name: 28
+    bus: 5
+    gain: 0.49
+    variants:
+    - {fileID: 8300000, guid: b1e47c5e6a46f6d41838353b6d3334f0, type: 3}
+  - name: 29
+    bus: 5
+    gain: 0.6
+    variants:
+    - {fileID: 8300000, guid: a729322227c70c9409ee8fb3b497d39f, type: 3}
+  - name: 30
+    bus: 5
+    gain: 0.45
+    variants:
+    - {fileID: 8300000, guid: 4aa18dfd14c46c8449b8d4f21de43aec, type: 3}
+    - {fileID: 8300000, guid: ee625d906111ed041bd4e4e685a1828f, type: 3}
+  - name: 31
+    bus: 5
+    gain: 0.51
+    variants:
+    - {fileID: 8300000, guid: bc16ae7b96b9f64419c7b70ffd49ac06, type: 3}
+    - {fileID: 8300000, guid: 7b554080aa67df0429c2a159d3c27194, type: 3}
+    - {fileID: 8300000, guid: 6923720751723cf419591a2c1191b289, type: 3}
+  - name: 32
+    bus: 5
+    gain: 0.52
+    variants:
+    - {fileID: 8300000, guid: 0d388c78cff012849b73a29c56dca4e2, type: 3}
+  - name: 33
+    bus: 5
+    gain: 0.4
+    variants:
+    - {fileID: 8300000, guid: 10b57e076ed12c846b8ec5ebb15219c6, type: 3}
+  - name: 34
+    bus: 5
+    gain: 0.5
+    variants:
+    - {fileID: 8300000, guid: 6c9171b2da2d6d742a9b58ecf6cfaf35, type: 3}
+  - name: 35
+    bus: 5
+    gain: 0.48
+    variants:
+    - {fileID: 8300000, guid: 2d893aeb31b079b4788b07ac92f29ec7, type: 3}
+    - {fileID: 8300000, guid: 153ae9bef5619354099dc965bd5e1bd6, type: 3}
+  - name: 36
+    bus: 5
+    gain: 0.52
+    variants:
+    - {fileID: 8300000, guid: bb5bdffb36b921740a13103c2e5bd547, type: 3}
+  groundAir: {fileID: 8300000, guid: 9e6d32fa7084d67419b5b84aec8ecb66, type: 3}
+  upperAir: {fileID: 8300000, guid: b5387515f5bcff046be29247437aab93, type: 3}
+  basementAir: {fileID: 8300000, guid: e612b563d94126743986499f34a3223d, type: 3}
+  rain: {fileID: 8300000, guid: 106d451e64fb21b46bedc8eb1049d6a0, type: 3}
+  drips: {fileID: 8300000, guid: 168b6770b579c9041a538e4fd4cda7dd, type: 3}
+  mains: {fileID: 8300000, guid: b8da5d8ebf99203419a449ae9aed9088, type: 3}
+  upstairsTimber: {fileID: 8300000, guid: 757c2848ce9dcf946b5852b820a05683, type: 3}
+  basementMetal: {fileID: 8300000, guid: 61591db25b956414fa320fff1c7d1704, type: 3}
+  breathing: {fileID: 8300000, guid: 56d3a9e23de1b7742bb63d2d13460685, type: 3}
+  heartbeat: {fileID: 8300000, guid: 02d8aa96912dccc40a30740c16fff13c, type: 3}
+  score: {fileID: 8300000, guid: 10016aa1ef387494482c6bfeedd725f8, type: 3}

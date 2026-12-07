@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using BeyondTheSilence.Input;
 using BeyondTheSilence.Player;
 using NUnit.Framework;
@@ -88,6 +90,93 @@ namespace BeyondTheSilence.Tests
         }
 
         [UnityTest]
+        public IEnumerator AudioUsesRealSurfacesAndRespectsVolumePauseAndAppLifecycle()
+        {
+            var audio = Object.FindFirstObjectByType<HouseAudio>();
+            Assert.That(audio, Is.Not.Null);
+            Assert.That(HouseAudio.StepSurface(new Vector3(-10, 0, 6)), Is.EqualTo(HouseCue.WoodStep));
+            Assert.That(HouseAudio.StepSurface(new Vector3(-7, 3.5f, 9)), Is.EqualTo(HouseCue.TileStep));
+            Assert.That(HouseAudio.StepSurface(new Vector3(0, -2.16f, 19)), Is.EqualTo(HouseCue.ConcreteStep));
+
+            var cuePositions = new Vector3(-5.5f,-.9f,19.4f);
+            Assert.That(audio.PlayHorror(HouseCue.Whisper, cuePositions), Is.True);
+            var spatial = audio.GetComponentsInChildren<AudioSource>().Single(source => source.clip && source.clip.name == "whisper");
+            Assert.That(spatial.transform.position, Is.EqualTo(cuePositions));
+            Assert.That(spatial.spatialBlend, Is.EqualTo(1));
+            Assert.That(spatial.GetComponent<AudioLowPassFilter>().enabled, Is.True);
+            Assert.That(spatial.outputAudioMixerGroup.name, Is.EqualTo("Horror"));
+            var mixer = spatial.outputAudioMixerGroup.audioMixer;
+
+            const string preference = "bts.audio.Horror";
+            bool hadPreference = PlayerPrefs.HasKey(preference);
+            float original = audio.GetVolume(HouseAudioBus.Horror);
+            try
+            {
+                audio.SetVolume(HouseAudioBus.Horror, 0);
+                yield return new WaitForSecondsRealtime(.4f);
+                Assert.That(mixer.GetFloat("HorrorVolume", out float mute), Is.True);
+                Assert.That(mute, Is.LessThanOrEqualTo(-79.9f));
+                Assert.That(mixer.GetFloat("AmbientVolume", out _), Is.True);
+                yield return Tap(Key.Escape);
+                Assert.That(audio.PlayHorror(HouseCue.Whisper, cuePositions), Is.False);
+                var ui = player.Input.GetComponent<SandboxInputDemo>().SafeArea;
+                Click(ui.Find("Pause options"), "Audio");
+                Assert.That(ui.Find("Audio settings/Horror volume").GetComponent<UnityEngine.UI.Slider>().value, Is.Zero);
+                Click(ui.Find("Audio settings"), "Back");
+                yield return Tap(Key.Escape);
+                audio.SendMessage("OnApplicationPause", true);
+                Assert.That(audio.PlayHorror(HouseCue.Whisper, cuePositions), Is.False);
+                audio.SendMessage("OnApplicationPause", false);
+                Assert.That(audio.PlayHorror(HouseCue.Whisper, cuePositions), Is.True);
+            }
+            finally
+            {
+                audio.SetVolume(HouseAudioBus.Horror, original);
+                if (!hadPreference) PlayerPrefs.DeleteKey(preference);
+                audio.SaveVolumes();
+                player.Input.SetPaused(false);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LocomotionAndDamageDispatchPlayerAudio()
+        {
+            var audio = Object.FindFirstObjectByType<HouseAudio>();
+            var sounds = new HashSet<HouseCue>();
+            var gaits = new HashSet<PlayerGait>();
+            audio.CuePlayed += cue => sounds.Add(cue);
+            player.Footstep += step => gaits.Add(step.Gait);
+            yield return Walk(0, 4.45f);
+            yield return Walk(0, 9.1f, true);
+            yield return Walk(0, 3.5f, true);
+            yield return Walk(0, 9.1f, true);
+            yield return Walk(0, 3.5f, true);
+            var vitals = player.GetComponent<PlayerVitals>();
+            Assert.That(vitals.Stamina, Is.LessThan(50f));
+            var breathing = audio.transform.Find("Breathing").GetComponent<AudioSource>();
+            var pulse = audio.transform.Find("Pulse").GetComponent<AudioSource>();
+            foreach (var source in new[] { breathing, pulse })
+            {
+                Assert.That(source.clip, Is.Not.Null);
+                Assert.That(source.loop && source.isPlaying, Is.True);
+                Assert.That(source.spatialBlend, Is.Zero);
+                Assert.That(source.outputAudioMixerGroup.name, Is.EqualTo("Player"));
+            }
+            Assert.That(breathing.volume, Is.GreaterThan(.06f));
+            Assert.That(pulse.volume, Is.GreaterThan(.04f));
+
+            yield return Tap(Key.LeftCtrl);
+            yield return Walk(0, 6.5f);
+            Assert.That(gaits, Is.EquivalentTo(new[] { PlayerGait.Walk, PlayerGait.Sprint, PlayerGait.Crouch }));
+            Assert.That(sounds, Does.Contain(HouseCue.WoodStep));
+
+            vitals.ApplyDamage(15);
+            vitals.ApplyDamage(PlayerVitals.MaxHealth);
+            Assert.That(vitals.IsDead, Is.True);
+            Assert.That(sounds, Is.SupersetOf(new[] { HouseCue.Damage, HouseCue.Death }));
+        }
+
+        [UnityTest]
         public IEnumerator CompleteSeed42() => CompleteSeed(42, false);
 
         [UnityTest]
@@ -117,6 +206,10 @@ namespace BeyondTheSilence.Tests
             for (int frame = 0; frame < 5; frame++) yield return null;
             var house = Object.FindFirstObjectByType<HouseObjectives>();
             Assert.That(house.RunSeed, Is.EqualTo(seed));
+            var heard = new HashSet<HouseCue>();
+            var audio = Object.FindFirstObjectByType<HouseAudio>();
+            Assert.That(audio, Is.Not.Null);
+            audio.CuePlayed += cue => heard.Add(cue);
             var interaction = Camera.main.GetComponent<PlayerInteraction>();
             var ui = player.Input.GetComponent<SandboxInputDemo>().SafeArea;
             var exit = GameObject.Find("Front exit").GetComponent<SlidingDoor>();
@@ -261,9 +354,14 @@ namespace BeyondTheSilence.Tests
             Click(breakerPanel, breakers[2].ToString());
             Assert.That(house.FuseInstalled && interaction.Inventory.Contains(HouseObjectives.FuseId), Is.True);
             Assert.That(house.PowerRestored, Is.False);
+            var lens = Object.FindFirstObjectByType<HouseLampLens>().GetComponent<MeshRenderer>();
+            var unpoweredLens = lens.sharedMaterial;
+            Assert.That(unpoweredLens.shader.name, Is.EqualTo("Universal Render Pipeline/Lit"));
             foreach (char digit in breakers) Click(breakerPanel, digit.ToString());
             yield return null;
             Assert.That(house.PowerRestored, Is.True);
+            Assert.That(lens.sharedMaterial, Is.Not.SameAs(unpoweredLens));
+            Assert.That(lens.sharedMaterial.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit"));
             Assert.That(GameObject.Find("Restored hall light").GetComponent<Light>().enabled, Is.True);
             yield return Use("Basement door");
             Assert.That(basement.IsOpen, Is.True);
@@ -345,6 +443,13 @@ namespace BeyondTheSilence.Tests
             Assert.That(player.transform.position.z, Is.LessThan(-1));
             Assert.That(ui.Find("House completion").gameObject.activeInHierarchy, Is.True);
             Debug.Log($"House seed {seed} completed in {house.CompletionSeconds:F1} simulation seconds. Key {key}, fuse {fuse}.");
+            Assert.That(heard, Is.SupersetOf(new[]
+            {
+                HouseCue.WoodStep, HouseCue.ConcreteStep, HouseCue.Pickup, HouseCue.FlashlightOn,
+                HouseCue.DoorLocked, HouseCue.KeyPickup, HouseCue.KeyUnlock, HouseCue.DrawerOpen,
+                HouseCue.FuseCover, HouseCue.FuseInsert, HouseCue.Breaker, HouseCue.PowerRestored,
+                HouseCue.Keypad, HouseCue.PuzzleWrong, HouseCue.PuzzleRight, HouseCue.Paper, HouseCue.Exit
+            }));
             if (!verifyRestart) yield break;
 
             Click(ui.Find("House completion"), "Restart from start");

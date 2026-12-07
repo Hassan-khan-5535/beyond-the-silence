@@ -45,6 +45,7 @@ namespace BeyondTheSilence.Player
             open = value;
             UpdateContents(open);
             StateChanged?.Invoke(open);
+            HouseAudio.World(this, open ? HouseCue.DrawerOpen : HouseCue.DrawerClose, drawer.position);
         }
 
         private void Update()

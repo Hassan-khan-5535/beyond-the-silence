@@ -23,6 +23,8 @@ The Android launch is **The Forgotten House**, one complete offline abandoned-ho
 
 The mobile input system, player controller, Flutter–Unity bridge, campaign contracts, and project validator are the implementation baseline. Use the installed packages while they meet the release requirements. Run the validator and focused Editor tests during iteration. Reuse compatible build artifacts and schedule new Android builds when a change needs device evidence or reaches an integration or release gate. Follow the [test plan](TEST_PLAN.md).
 
+Final sound polish includes more convincing footsteps and interaction Foley, clearer breathing and heartbeat, improved balance and variation, and a full headphone and phone-speaker listening review. [House audio backlog](docs/HOUSE_AUDIO.md#final-sound-polish-backlog)
+
 ## Future expansion
 
 Five additional chapters, cross-chapter progression, branching endings, and advanced nonessential systems are deferred. Each expansion chapter stays gated on the launch chapter and its preceding dependencies. The [future expansion plan](docs/FUTURE_EXPANSION.md) preserves the original six-chapter vision and endings.

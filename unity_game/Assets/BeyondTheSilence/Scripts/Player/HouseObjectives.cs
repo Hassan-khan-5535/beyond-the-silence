@@ -117,6 +117,7 @@ namespace BeyondTheSilence.Player
         {
             PowerRestored = true;
             poweredLight.enabled = true;
+            HouseAudio.World(this, HouseCue.PowerRestored, poweredLight.transform.position);
         }
 
         public bool DiaryOpen { get; private set; }
@@ -165,17 +166,22 @@ namespace BeyondTheSilence.Player
         {
             if (!HasPage || !keypad.activeInHierarchy || player.Input.IsPaused || !IsNearKeypad())
                 return;
+            HouseAudio.World(this, HouseCue.Keypad, keypadTarget.position);
             digits += digit;
             keypadText.text = digits;
             if (digits.Length < ExitCode.Length) return;
             if (digits == ExitCode)
             {
                 ExitUnlocked = true;
+                HouseAudio.World(this, HouseCue.PuzzleRight, keypadTarget.position);
                 CloseKeypad();
                 exitDoor.Use(interaction);
             }
             else
+            {
+                HouseAudio.World(this, HouseCue.PuzzleWrong, keypadTarget.position);
                 SetDigits("", "Incorrect code. Try again.");
+            }
         }
 
         private bool IsNearKeypad() =>

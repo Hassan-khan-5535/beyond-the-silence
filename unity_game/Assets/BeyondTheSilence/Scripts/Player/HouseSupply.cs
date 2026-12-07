@@ -33,6 +33,7 @@ namespace BeyondTheSilence.Player
             collected = true;
             gameObject.SetActive(false);
             Collected?.Invoke(kind);
+            HouseAudio.World(this, kind == Kind.Battery ? HouseCue.Battery : HouseCue.FirstAid);
             return null;
         }
     }

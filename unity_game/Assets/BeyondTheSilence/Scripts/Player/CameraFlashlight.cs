@@ -38,7 +38,10 @@ namespace BeyondTheSilence.Player
                 input.IsPaused || Time.timeScale <= 0f)
                 return;
             if ((input.Pressed & InputPress.Flashlight) != 0)
+            {
                 beam.enabled = !beam.enabled;
+                HouseAudio.Local(this, beam.enabled ? HouseCue.FlashlightOn : HouseCue.FlashlightOff);
+            }
             if (beam.enabled && Charge > 0f)
             {
                 Charge = Mathf.Max(0f, Charge - Time.deltaTime / batterySeconds);

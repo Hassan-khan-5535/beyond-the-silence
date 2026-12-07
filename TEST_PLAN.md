@@ -29,3 +29,21 @@ Measure frame timing against the stable 30 FPS target on the Redmi Note 9S, incl
 ## Future expansion
 
 Apply the chapter gate again to each expansion environment, including supported saves and downstream progression. Test every branch and ending when branching outcomes enter scope. [Future expansion plan](docs/FUTURE_EXPANSION.md)
+
+## Final environmental dressing acceptance
+
+Compare the same camera, render scale and flashlight state across each pair in the local house review gallery. Check both bathrooms, both bedrooms upstairs, the guest room, study, landings, storage, kitchen, dining room, parlor, hall, basement branches and secret room. Compare the powered and unpowered pendant at the fuse box. A wrong breaker sequence must leave the lens dark. The completed sequence should illuminate the opal lens and the existing hall light together.
+
+Run the project validator and both Unity test platforms against the Android project. The five seeded escape cases cover the new lens assertions as part of the existing puzzle route. Compare serialized stable IDs, original colliders, light settings, puzzle components and the baked navigation data against the approved baseline. Check the Redmi build by SHA-256, and distinguish a stationary SurfaceFlinger sample from a timed physical escape.
+
+## Lighting and enclosure acceptance
+
+Compare the corrected house against the preceding dressing build at the same camera pose and render scale. Check visible materials, floor contact, frame fit, and routes with the flashlight both off and on. Use the in-game camera background in the appearance captures. Use a saturated diagnostic clear colour on the separate test camera to detect rendering gaps. Cover stair feet, mid-flights and landings in both directions, including views towards the basement soffit. Inspect the original collision and navigation data alongside the rendered enclosure.
+
+On the Redmi, check the restored pendant and both graphics presets during a full physical escape. Capture the SurfaceFlinger timestamps and retain foreground, lifecycle and completion evidence with the results. Report long presentation gaps and whether they coincide with focus changes or interruptions.
+
+## House audio acceptance
+
+Use a fresh run with headphones, then repeat representative rooms on the phone speaker. Check wood, tile and concrete at normal and sprint pace and while crouching. Listen for the fatigue breathing and pulse, and verify that the electrical hum begins only after the breaker sequence. Use both stairs to assess the floor crossfades. Check that the ray-tested muffling opens up after passing a closed door.
+
+Run the Android-target project validator and the full Edit Mode and Play Mode suites. Verify the five seeded escape routes and the route's cue assertions. Verify the in-game sliders, foreground and pause behavior, offline playback, and a complete physical escape with frame timing on the Redmi Note 9S. [Audio verification notes](docs/HOUSE_AUDIO.md#physical-listening-checks)

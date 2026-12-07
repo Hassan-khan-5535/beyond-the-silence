@@ -89,3 +89,17 @@ The atmosphere polish directory adds 2,168,776 bytes (2.07 MiB), including metad
 ## Three-level house expansion
 
 The dining wing reuses the small wooden table and authored chairs. The upper level reuses the bed, cabinet, crate, and existing cottage artwork. The basement reuses the crates, cabinet, and matching concrete and metal surfaces. Built-in cube geometry supplies stairs, railings, open door casings, boarded window dressings, picture trim, work surfaces and utility fittings. The expansion adds scene instances using registered materials and refreshes the existing navigation and lighting bakes. The four lightmaps, probe data, reflection cubemap, and their metadata total 4,946,072 bytes.
+
+## Final house dressing
+
+The fixed scene group **Fixed house fixtures and belongings** holds the final light fittings and room props. The entrance, parlor, kitchen, guest room and dining room share the visual language of domestic glass shades, a stopped clock, a creased family photograph and an unlit taper. Upstairs, the study and dressing table have pipe lamps, the toy chest holds a single abandoned bath toy, and a crooked portrait overlooks the hall runner. The basement uses hanging and caged work lights, a spanner on the storage crate and a taper beside the secret-room diary. The wall switches are decorative.
+
+The original baked window and threshold lighting, probes, flashlight settings and hall point light remain in service. New static props sample the existing probes. The opal lens has separate dark and powered materials. Its visual state follows the existing breaker event and exposes an explicit material switch for future flicker work. The house has the same realtime light budget in Standard and Low. The placement group adds no colliders, navigation obstacles or interactable targets. [Asset credits](../ASSET_LICENSES.md#final-house-fixtures-and-dressing)
+
+## House-wide lighting and enclosure correction
+
+The ground-floor exterior walls beside the dining and service stairs had a 0.30 m opening at the inter-floor band where the stair wells interrupt the slab. The basement stair side walls had a 0.43 m gap below their ceiling. The affected walls now use two shared closed meshes with continuously mapped plaster. Each retains its original transform and collision box. The surrounding door openings, treads, landings and NavMesh keep the established routes. The player camera still uses its original background colour.
+
+Room lighting uses neutral ambient fill, soft cool window aperture bakes and broad, low-output ceiling-bounce approximations. The bake reduces the reach and strength of ambient occlusion so contact shadows no longer darken large areas of the rooms. The basement remains darker than the floors above. The hall pendant retains its breaker event and uses a warm-neutral beam directed below its shade. The flashlight, Standard and Low controls, and the mobile pipeline use the existing configuration.
+
+The kitchen cupboard now bears against the solid wall beyond the jamb. The upstairs washroom mirror sits in front of the wall surface, and the sconce clears its frame. The ceiling shade material reads as matte glass when disconnected. These adjustments use the existing house decorations and furniture.

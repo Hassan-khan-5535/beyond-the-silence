@@ -21,6 +21,8 @@ namespace BeyondTheSilence.Player
             page.SetActive(true);
             enabled = true;
             Opened?.Invoke();
+            HouseAudio.World(this, HouseCue.KeyUnlock, panel.position);
+            HouseAudio.World(this, HouseCue.DrawerOpen, panel.position);
             return null;
         }
 

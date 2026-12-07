@@ -17,6 +17,7 @@ namespace BeyondTheSilence.Player
             if (!(amount > 0f) || Time.timeScale == 0f || IsDead)
                 return;
             Health = Mathf.Max(0f, Health - amount);
+            HouseAudio.Local(this, IsDead ? HouseCue.Death : HouseCue.Damage);
             if (IsDead)
             {
                 GetComponent<PlayerController>().enabled = false;

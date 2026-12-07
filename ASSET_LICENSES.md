@@ -107,3 +107,53 @@ Sketchfab identifies the approved kitchen, refrigerator, bathroom kit and standa
 | [Dirty Toilet](https://sketchfab.com/3d-models/dirty-toilet-389d5427a1f344c4aa4883ec5a6aaf05) | [Shedmon](https://sketchfab.com/shedmon) | 2,868,352 bytes | `6cc3a003d896fd512674001c7e098d3c8418c2a34b545125b57d35e000994dc4` |
 
 The derivatives use flattened transforms, selected modules, secondary lightmap UVs, resized embedded maps and project URP materials. The bathroom basin uses the upper part of its source mesh so the interactive false-panel cabinet can remain below it. No additional gameplay or project dependencies were imported.
+
+## Final house fixtures and dressing
+
+Acquired 2026-12-06 under the final environmental dressing work item. The following Poly Haven assets use CC0. The direct 1K FBX and selected color images were checked against the MD5 values in the publisher's per-asset file manifests. Unity uses static meshes extracted from the selected parts, shared URP materials and color textures capped at 512 pixels. The project retains only the assets referenced by the scene. The original downloads and manifests are in the ignored Unity review directory. [Poly Haven license](https://polyhaven.com/license)
+
+| Artist | Sources |
+| --- | --- |
+| Kuutti Siitonen | [Hanging Industrial Lamp](https://polyhaven.com/a/hanging_industrial_lamp), [Industrial Wall Lamp](https://polyhaven.com/a/industrial_wall_lamp), [Wooden Cutting Board](https://polyhaven.com/a/wooden_cutting_board) |
+| Ulan Cabanilla | [Industrial Wall Sconce](https://polyhaven.com/a/industrial_wall_sconce) |
+| James Ray Cock | [Modern Ceiling Lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01), [Bleach Bottle](https://polyhaven.com/a/bleach_bottle), [Decorative Book Set 01](https://polyhaven.com/a/decorative_book_set_01) |
+| Josh Dean | [Lightbulb 01](https://polyhaven.com/a/lightbulb_01) |
+| Mateusz Sadek | [Industrial Pipe Lamp](https://polyhaven.com/a/industrial_pipe_lamp), [Adjustable Wrench](https://polyhaven.com/a/adjustable_wrench) |
+| Tina | [Brass Candleholders](https://polyhaven.com/a/brass_candleholders), first taper only, with the flame geometry omitted |
+| Plat251 | [Rubber Duck Toy](https://polyhaven.com/a/rubber_duck_toy) |
+| PierreB3D | [Wall Clock](https://polyhaven.com/a/wall_clock) |
+| Rohit Seervi | [Dirty Carpet](https://polyhaven.com/a/dirty_carpet), applied to the parlor rug and hall runner |
+| colormass and Rico Cilliers | [Terry Cloth](https://polyhaven.com/a/terry_cloth), applied to the upstairs washcloth |
+
+The three artworks below are from The Metropolitan Museum of Art Open Access collection. Each acquisition record reports public-domain status. The project resizes and tones the reproductions for the house. The family photograph also has cropped edges, an added mat and two crease marks. The frames reuse the existing house frame geometry. [The Met Open Access policy](https://www.metmuseum.org/hubs/open-access)
+
+| Work | Creator | Placement |
+| --- | --- | --- |
+| [Still Life with Apples and a Pot of Primroses](https://www.metmuseum.org/art/collection/search/435882) | Paul Cézanne | Dining room |
+| [Self-Portrait with a Straw Hat](https://www.metmuseum.org/art/collection/search/436532) | Vincent van Gogh | Crooked frame on the upper landing |
+| [Family Group](https://www.metmuseum.org/art/collection/search/283196) | Unknown photographer, 1861–65 | Guest-room frame above the bed |
+
+The switch plates, rug and washcloth supports, and hall pendant's opal lens are project-authored Unity geometry. The existing wood and metal materials are reused on the passive switch assemblies.
+
+## The Forgotten House audio
+
+Acquired on 2026-12-07. The shipped house clips are edited selections. Sources were trimmed, faded, filtered, gain-matched, looped, mixed from recorded layers, or downmixed to mono for positional playback. Unity packages the derived assets and the pause menu exposes the attribution. Keep publisher archives and the detailed source and hash manifest in the ignored Unity audio working folder.
+
+| Source | Creator and license | Use |
+| --- | --- | --- |
+| [Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces) | Compiled and mastered by congusbongus. [Wood](https://freesound.org/people/swuing/sounds/38876/) and [concrete](https://freesound.org/people/swuing/sounds/38873/) recordings by swuing. Tile set combines the concrete recording with [Squeaky footstep](https://freesound.org/people/ceberation/sounds/235524/) by ceberation. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Twelve player variations and edits for distant steps and pursuit. |
+| [Various Sound Effects](https://opengameart.org/content/various-sound-effects) | laleksic, CC0 | Doors, drawers, failure, flashlight clicks, keys, paper, creaks and metallic Foley. |
+| [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia, CC0 | Cloth_04 edited for the first-aid pouch. |
+| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck, CC0 | Keys, fuse, panel and breaker hardware, pickups, power, knocks, door slam and basement metal layers. |
+| [Park ambiences](https://opengameart.org/content/park-ambiences) | Thimras, CC0 | Two filtered excerpts of wind recorded in Adelaide for the ground and upper floors. |
+| [AMB Rain Loop 2](https://opengameart.org/content/amb-rain-loop-2) | Kresiek The Furry, CC0 | Window rain. |
+| [Water Drops](https://opengameart.org/content/water-drops) | CeoxBlackj, CC0 | Basement drip bed. |
+| [The Shop](https://opengameart.org/content/the-shop) | LEGIT Audio, CC0 for the free OpenGameArt samples | Refrigerator drone edited as the energized fixture's electrical hum. |
+| [Dark Cavern Ambient](https://opengameart.org/content/dark-cavern-ambient) | Paul Wortmann, CC0 | Basement air bed. |
+| [horror breathing](https://opengameart.org/content/horror-breathing) | primbal, CC0 | Player breathing loop. |
+| [15 vocal male strain/hurt/pain/jump sounds](https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds) | qubodup, CC0 as dated on the source page | Damage and death. |
+| [Heartbeat (single sound)](https://opengameart.org/content/heartbeat-single-sound) | Independent.nu, submitted by qubodup, CC0 | Heartbeat one-shot and exertion pulse loop. |
+| [indistinctwhispering.wav](https://freesound.org/people/BlueSiren/sounds/377743/) | BlueSiren, CC0 | Filtered mono edit of the public high-quality preview for the reusable whisper cue. |
+| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | [Little Robot Sound Factory](https://www.littlerobotsoundfactory.com/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Exit gate, distant breaths, creature presence and pursuit layer, stinger and tension bed. |
+
+The CC0 sources use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The CC BY 3.0 sources permit editing and redistribution with attribution. Keep the in-game credits with distributions.

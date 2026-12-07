@@ -44,6 +44,8 @@ namespace BeyondTheSilence.Player
             opening = open;
             blocked = false;
             MotionStarted?.Invoke(open);
+            HouseAudio.World(this, open ? HouseCue.DoorOpen : HouseCue.DoorClose,
+                leaf ? leaf.bounds.center : transform.position);
         }
 
         private void Update()
