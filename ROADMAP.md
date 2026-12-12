@@ -25,6 +25,10 @@ The mobile input system, player controller, Flutter–Unity bridge, campaign con
 
 Final sound polish includes more convincing footsteps and interaction Foley, clearer breathing and heartbeat, improved balance and variation, and a full headphone and phone-speaker listening review. [House audio backlog](docs/HOUSE_AUDIO.md#final-sound-polish-backlog)
 
+Final horror polish covers scare intensity, positional cue quality and silhouette appearance. [House horror backlog](docs/HOUSE_HORROR.md#final-polish-backlog)
+
+The house scare and difficulty foundation belongs to the threat milestone. The four house profiles expose integration settings for the future enemy, checkpoints and Flutter selection. [House scares and difficulty](docs/HOUSE_HORROR.md)
+
 ## Future expansion
 
 Five additional chapters, cross-chapter progression, branching endings, and advanced nonessential systems are deferred. Each expansion chapter stays gated on the launch chapter and its preceding dependencies. The [future expansion plan](docs/FUTURE_EXPANSION.md) preserves the original six-chapter vision and endings.

@@ -16,6 +16,7 @@ namespace BeyondTheSilence.Player
         public float Charge { get; private set; } = 1f;
         public bool IsOn => beam.enabled;
         public bool IsAvailable { get; private set; } = true;
+        public float BatteryConsumption { get; internal set; } = 1f;
 
         public void SetAvailable(bool available)
         {
@@ -44,7 +45,7 @@ namespace BeyondTheSilence.Player
             }
             if (beam.enabled && Charge > 0f)
             {
-                Charge = Mathf.Max(0f, Charge - Time.deltaTime / batterySeconds);
+                Charge = Mathf.Max(0f, Charge - Time.deltaTime * BatteryConsumption / batterySeconds);
                 if (Charge == 0f)
                     SetOutput();
             }

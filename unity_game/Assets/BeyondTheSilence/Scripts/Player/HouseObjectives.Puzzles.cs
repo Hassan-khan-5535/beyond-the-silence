@@ -181,8 +181,14 @@ namespace BeyondTheSilence.Player
         private void PlaceSupplies(int runSeed)
         {
             var random = new System.Random(runSeed ^ 0x531d);
+            int batteries = Difficulty.spareBatteries;
+            int kits = Difficulty.firstAidKits;
             foreach (var supply in supplies)
+            {
                 supply.Place(random);
+                if ((supply.Type == HouseSupply.Kind.Battery ? batteries-- : kits--) <= 0)
+                    supply.gameObject.SetActive(false);
+            }
         }
 
         private HouseSupply FindSupply(HouseSupply.Kind kind)

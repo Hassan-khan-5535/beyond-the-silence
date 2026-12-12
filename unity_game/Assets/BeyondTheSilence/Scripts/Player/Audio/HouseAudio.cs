@@ -23,6 +23,8 @@ namespace BeyondTheSilence.Player
         private readonly AudioLowPassFilter[] filters = new AudioLowPassFilter[VoiceCount];
         private readonly double[] ending = new double[VoiceCount];
         private readonly int[] priorities = new int[VoiceCount];
+        private readonly int[] voiceTokens = new int[VoiceCount];
+        private int nextVoiceToken;
         private readonly float[] gains = new float[7];
         private readonly float[] targets = new float[7];
         private readonly System.Random variations = new();
@@ -33,7 +35,8 @@ namespace BeyondTheSilence.Player
         private PlayerVitals vitals;
         private Transform listener;
         private bool backgrounded, focusLost, suspended, ready, exiting;
-        private float movementEffort, movementUntil, musicTension, nextOcclusion;
+        private float movementEffort, movementUntil, musicTension, suspensePulse, scareDucking, nextOcclusion;
+        public bool ReturningToMenu => exiting;
         private readonly RaycastHit[] occlusionHits = new RaycastHit[10];
 
         private sealed class Bed
@@ -114,11 +117,58 @@ namespace BeyondTheSilence.Player
 
         public void SaveVolumes() => PlayerPrefs.Save();
         public void SetMusicTension(float tension) => musicTension = Mathf.Clamp01(tension);
+        internal void SetSuspensePulse(float intensity) => suspensePulse = Mathf.Clamp01(intensity);
+        internal void SetScareDucking(float strength) => scareDucking = Mathf.Clamp01(strength);
 
         public bool PlayHorror(HouseCue cue, Vector3 position)
         {
             if (cue < HouseCue.DistantSteps || cue > HouseCue.Chase) return false;
             return Play(cue, position, true);
+        }
+
+        internal int PlayDirectedHorror(HouseCue cue, Vector3 position, float volume)
+        {
+            Play(cue, position, true, volume, 1, out int token, directed: true);
+            return token;
+        }
+
+        internal void MoveDirectedHorror(int token, Vector3 position)
+        {
+            if (token == 0) return;
+            int slot = Array.IndexOf(voiceTokens, token);
+            if (slot >= 0 && voices[slot]) voices[slot].transform.position = position;
+        }
+
+        internal bool IsDirectedAudible(int token)
+        {
+            int slot = token == 0 ? -1 : Array.IndexOf(voiceTokens, token);
+            if (slot < 0) return false;
+            var source = voices[slot];
+            if (!source || !listener || !source.isPlaying) return false;
+            float attenuation = 1 - Mathf.InverseLerp(source.minDistance, source.maxDistance,
+                Vector3.Distance(source.transform.position, listener.position));
+            return source.volume * attenuation * gains[(int)HouseAudioBus.Horror] *
+                gains[(int)HouseAudioBus.Master] >= .16f;
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal string DescribeDirectedHorror(int token)
+        {
+            int slot = token == 0 ? -1 : Array.IndexOf(voiceTokens, token);
+            return slot < 0 ? "voice unavailable" :
+                $"voice={slot}, source={voices[slot].volume:F2}, occluded={filters[slot].enabled}, " +
+                $"Horror={GetVolume(HouseAudioBus.Horror):P0}, Master={GetVolume(HouseAudioBus.Master):P0}";
+        }
+#endif
+
+        internal void StopDirectedHorror(int token)
+        {
+            if (token == 0) return;
+            int slot = Array.IndexOf(voiceTokens, token);
+            if (slot < 0) return;
+            if (voices[slot]) voices[slot].Stop();
+            ending[slot] = 0;
+            voiceTokens[slot] = 0;
         }
 
         internal static void World(Component owner, HouseCue cue, Vector3 position)
@@ -179,8 +229,13 @@ namespace BeyondTheSilence.Player
             return HouseCue.WoodStep;
         }
 
-        private bool Play(HouseCue name, Vector3 position, bool positional, float volume = 1, float pitch = 1)
+        private bool Play(HouseCue name, Vector3 position, bool positional, float volume = 1, float pitch = 1) =>
+            Play(name, position, positional, volume, pitch, out _);
+
+        private bool Play(HouseCue name, Vector3 position, bool positional, float volume, float pitch, out int token,
+            bool directed = false)
         {
+            token = 0;
             if (!ready || suspended || backgrounded || focusLost || exiting ||
                 player.Input.IsPaused || Time.timeScale == 0f) return false;
 
@@ -189,7 +244,8 @@ namespace BeyondTheSilence.Player
             if (cue.variants == null || cue.variants.Length == 0) return false;
 
             bool step = name <= HouseCue.ConcreteStep;
-            int priority = step ? 155 : cue.bus == HouseAudioBus.Horror ? 120 : 75;
+            var bus = directed ? HouseAudioBus.Horror : cue.bus;
+            int priority = directed ? 65 : step ? 155 : bus == HouseAudioBus.Horror ? 120 : 75;
             double now = AudioSettings.dspTime;
             int slot = SelectVoice(now, priority);
             if (slot < 0) return false;
@@ -202,17 +258,20 @@ namespace BeyondTheSilence.Player
             var source = voices[slot];
             source.Stop();
             source.clip = cue.variants[variant];
-            source.outputAudioMixerGroup = library.groups[(int)cue.bus];
+            source.outputAudioMixerGroup = library.groups[(int)bus];
             source.spatialBlend = positional ? 1f : 0f;
             source.transform.position = position;
             source.priority = priorities[slot] = priority;
-            source.maxDistance = cue.bus == HouseAudioBus.Horror ? 20f : 8f;
+            source.minDistance = directed ? 3.75f : 1.15f;
+            source.maxDistance = directed ? 24f : bus == HouseAudioBus.Horror ? 20f : 8f;
             source.pitch = pitch * (float)(.955 + variations.NextDouble() * .09);
             bool muffled = positional && !step && Obstructed(position);
             filters[slot].enabled = muffled;
-            if (muffled) filters[slot].cutoffFrequency = 1450;
-            source.volume = Mathf.Clamp01(volume * cue.gain * (muffled ? .57f : 1));
+            if (muffled) filters[slot].cutoffFrequency = directed ? 2850 : 1450;
+            float transmission = muffled ? (directed ? .82f : .57f) : 1f;
+            source.volume = Mathf.Clamp01(volume * cue.gain * transmission);
             ending[slot] = now + source.clip.length / source.pitch;
+            token = voiceTokens[slot] = ++nextVoiceToken;
             source.Play();
             CuePlayed?.Invoke(name);
             return true;
@@ -277,13 +336,14 @@ namespace BeyondTheSilence.Player
             beds[7].Target = .19f * upper;
             beds[8].Target = .19f * basement;
             breathing.Target = alive ? .18f * effort + .42f * fatigue : 0;
-            pulse.Target = alive ? .48f * fatigue : 0;
+            pulse.Target = alive ? Mathf.Max(.48f * fatigue, .36f * suspensePulse) : 0;
             beds[11].Target = .19f * Mathf.Max(musicTension, .22f * basement);
 
             bool updateOcclusion = Time.unscaledTime >= nextOcclusion;
             if (updateOcclusion) nextOcclusion = Time.unscaledTime + .24f;
-            foreach (var bed in beds)
+            for (int i = 0; i < beds.Length; i++)
             {
+                var bed = beds[i];
                 if (updateOcclusion && bed.Filter && bed.Target > Silence)
                 {
                     Vector3 pos = bed.Source.transform.position;
@@ -296,7 +356,8 @@ namespace BeyondTheSilence.Player
                 if (bed.Filter && bed.Target > Silence)
                     bed.Filter.cutoffFrequency = Mathf.MoveTowards(bed.Filter.cutoffFrequency, bed.Cutoff, 65000f * dt);
                 float goal = exiting ? 0 : bed.Target * bed.Transmission;
-                float fadeRate = bed == breathing || bed == pulse ? .8f : .22f;
+                if (i < 9) goal *= 1 - .36f * scareDucking;
+                float fadeRate = bed == breathing || bed == pulse ? .8f : .30f;
                 bed.Source.volume = Mathf.MoveTowards(bed.Source.volume, goal, fadeRate * dt);
                 if (goal > Silence && !bed.Source.isPlaying && bed.Source.clip)
                     bed.Source.Play();

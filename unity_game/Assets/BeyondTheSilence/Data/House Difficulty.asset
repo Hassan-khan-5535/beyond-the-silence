@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca20ed4a96e1a124f8bb2bad7dd6d15f, type: 3}
+  m_Name: House Difficulty
+  m_EditorClassIdentifier: BeyondTheSilence.Player::BeyondTheSilence.Player.DifficultyConfig
+  profiles:
+  - difficulty: 0
+    eventFrequency: 0.72
+    minimumCooldown: 60
+    maximumCooldown: 90
+    eventIntensity: 0.78
+    batteryConsumption: 0.72
+    spareBatteries: 2
+    firstAidKits: 2
+    puzzleHints: 1
+    checkpointPolicy: 1
+    enemyMovementSpeed: 0.85
+    enemyDetectionRange: 0.8
+    enemyHearingSensitivity: 0.7
+    enemyAggression: 0.7
+    enemyAttackDamage: 0.75
+    enemySearchDuration: 0.7
+  - difficulty: 1
+    eventFrequency: 1
+    minimumCooldown: 35
+    maximumCooldown: 60
+    eventIntensity: 1
+    batteryConsumption: 1
+    spareBatteries: 2
+    firstAidKits: 2
+    puzzleHints: 1
+    checkpointPolicy: 0
+    enemyMovementSpeed: 1
+    enemyDetectionRange: 1
+    enemyHearingSensitivity: 1
+    enemyAggression: 1
+    enemyAttackDamage: 1
+    enemySearchDuration: 1
+  - difficulty: 2
+    eventFrequency: 1.2
+    minimumCooldown: 25
+    maximumCooldown: 40
+    eventIntensity: 1.16
+    batteryConsumption: 1.25
+    spareBatteries: 1
+    firstAidKits: 1
+    puzzleHints: 0
+    checkpointPolicy: 2
+    enemyMovementSpeed: 1.12
+    enemyDetectionRange: 1.15
+    enemyHearingSensitivity: 1.2
+    enemyAggression: 1.25
+    enemyAttackDamage: 1.2
+    enemySearchDuration: 1.3
+  - difficulty: 3
+    eventFrequency: 2.15
+    minimumCooldown: 15
+    maximumCooldown: 30
+    eventIntensity: 1.5
+    batteryConsumption: 1.55
+    spareBatteries: 1
+    firstAidKits: 0
+    puzzleHints: 0
+    checkpointPolicy: 2
+    enemyMovementSpeed: 1.23
+    enemyDetectionRange: 1.3
+    enemyHearingSensitivity: 1.4
+    enemyAggression: 1.5
+    enemyAttackDamage: 1.4
+    enemySearchDuration: 1.6

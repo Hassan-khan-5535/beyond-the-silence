@@ -19,6 +19,8 @@ namespace BeyondTheSilence.Player
 
         private void Refresh(int breaker, bool correct) => SetLit(objectives.PowerRestored);
 
+        internal Material Material { get => lens.sharedMaterial; set => lens.sharedMaterial = value; }
+        internal Material LitMaterial => lit;
         public void SetLit(bool powered) => lens.sharedMaterial = powered ? lit : unlit;
     }
 }

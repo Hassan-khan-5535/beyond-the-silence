@@ -26,6 +26,7 @@ namespace BeyondTheSilence.Player
         [SerializeField] private SlidingDoor exitDoor;
         [SerializeField] private Transform escapeThreshold;
         [SerializeField] private Light poweredLight;
+        [SerializeField] private DifficultyConfig difficultyConfig;
 
         private PlayerController player;
         private PlayerInteraction interaction;
@@ -41,6 +42,8 @@ namespace BeyondTheSilence.Player
         private bool restarting;
         private bool keyUpstairs;
         public int RunSeed { get; private set; }
+        public DifficultyProfile Difficulty { get; private set; } = DifficultyConfig.MediumBaseline;
+        internal Light PoweredLight => poweredLight;
         public bool PowerRestored { get; private set; }
         public bool ExitUnlocked { get; private set; }
         public bool Completed { get; private set; }
@@ -54,13 +57,16 @@ namespace BeyondTheSilence.Player
                 if (!interaction.Inventory.Contains(FuseId))
                     return keyUpstairs ? "Find the fuse downstairs" : "Find the fuse upstairs";
                 if (!FuseInstalled) return "Fit the fuse in the hall box";
-                if (!PowerRestored) return "Set the hall breakers. Check the kitchen note";
+                if (!PowerRestored) return Difficulty.puzzleHints
+                    ? "Set the hall breakers. Check the kitchen note" : "Set the hall breakers";
                 if (!interaction.Inventory.Contains(KeyId))
                     return keyUpstairs ? "Find the basement key upstairs" : "Find the basement key downstairs";
                 if (!basementDoor.IsOpen) return "Unlock the basement door";
                 if (!interaction.Inventory.Contains(DiaryId)) return "Find the diary in the basement";
-                if (!DrawerUnlocked) return "Find the study drawer combination in the dining room";
-                if (!HasPage) return "Follow the study drawer letter to the missing page";
+                if (!DrawerUnlocked) return Difficulty.puzzleHints
+                    ? "Find the study drawer combination in the dining room" : "Unlock the study drawer";
+                if (!HasPage) return Difficulty.puzzleHints
+                    ? "Follow the study drawer letter to the missing page" : "Find the missing page";
                 if (!ExitUnlocked) return "Combine the diary and loose page at the front keypad";
                 return "Leave through the front door";
             }
@@ -69,7 +75,8 @@ namespace BeyondTheSilence.Player
         private void Start()
         {
             if (!initialized)
-                Begin(seed >= 0 ? seed : Guid.NewGuid().GetHashCode() & int.MaxValue);
+                Begin(seed >= 0 ? seed : Guid.NewGuid().GetHashCode() & int.MaxValue,
+                    HorrorDifficultyDeveloperMenu.NextDifficulty);
             var demo = GetComponent<SandboxInputDemo>();
             player.Input.WorldTapsEnabled = true;
             CreateDiary(demo);
@@ -95,11 +102,12 @@ namespace BeyondTheSilence.Player
         }
 
         // Can be set by the developer or a test before the first frame of the run.
-        public void Begin(int runSeed)
+        public void Begin(int runSeed, HouseDifficulty difficulty = HouseDifficulty.Medium)
         {
             if (initialized) return;
             initialized = true;
             RunSeed = runSeed;
+            Difficulty = difficultyConfig != null ? difficultyConfig.Get(difficulty) : DifficultyConfig.MediumBaseline;
             startedAt = Time.time;
             var random = new System.Random(runSeed);
             var groundSite = itemSites[random.Next(itemSites.Length)];
@@ -110,6 +118,7 @@ namespace BeyondTheSilence.Player
             interaction = Camera.main.GetComponent<PlayerInteraction>();
             player = interaction.GetComponentInParent<PlayerController>();
             interaction.Flashlight.SetAvailable(false);
+            interaction.Flashlight.BatteryConsumption = Mathf.Max(.1f, Difficulty.batteryConsumption);
             PlaceSupplies(runSeed);
         }
 

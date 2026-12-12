@@ -19,10 +19,14 @@ namespace BeyondTheSilence.Tests
         private InputSettings previousSettings;
         private PlayerController player;
         private float previousDelta;
+        private const string DifficultyPreference = "bts.house.developerDifficulty";
+        private string previousDifficulty;
 
         [UnitySetUp]
         public IEnumerator OpenHouse()
         {
+            previousDifficulty = PlayerPrefs.GetString(DifficultyPreference, "");
+            PlayerPrefs.DeleteKey(DifficultyPreference);
             previousDelta = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 30f;
             previousSettings = InputSystem.settings;
@@ -41,6 +45,9 @@ namespace BeyondTheSilence.Tests
         [TearDown]
         public void ResetInput()
         {
+            if (string.IsNullOrEmpty(previousDifficulty)) PlayerPrefs.DeleteKey(DifficultyPreference);
+            else PlayerPrefs.SetString(DifficultyPreference, previousDifficulty);
+            PlayerPrefs.Save();
             if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
             if (previousSettings != null)
             {
@@ -54,6 +61,190 @@ namespace BeyondTheSilence.Tests
 
         [UnityTest]
         public IEnumerator CompleteSeed5AndRestart() => CompleteSeed(5, true);
+
+        [UnityTest]
+        public IEnumerator DeveloperDifficultyHighlightsSelectionAndAppliesItOnTheNewRun()
+        {
+            var house = Object.FindFirstObjectByType<HouseObjectives>();
+            var ui = player.Input.GetComponent<SandboxInputDemo>().SafeArea;
+            var options = ui.Find("Developer settings");
+            Assert.That(options.gameObject.activeInHierarchy, Is.False);
+            yield return Tap(Key.Escape);
+            Assert.That(options.gameObject.activeInHierarchy, Is.True);
+            Click(options, "Developer difficulty");
+            var profiles = options.Find("Difficulty profiles");
+            Click(profiles, "Extra Hard");
+            string[] labels = profiles.GetComponentsInChildren<UnityEngine.UI.Text>().Select(label => label.text).ToArray();
+            Assert.That(labels, Does.Contain("Active: Medium").And.Contain("Next run: Extra Hard"));
+            Assert.That(labels.Where(label => label.EndsWith("[Selected]")), Is.EqualTo(new[] { "Extra Hard [Selected]" }));
+            Assert.That(PlayerPrefs.GetString(DifficultyPreference), Is.EqualTo("extra_hard"));
+            Assert.That(house.Difficulty.Difficulty, Is.EqualTo(HouseDifficulty.Medium));
+            Click(profiles, "Start new test run");
+            double deadline = Time.realtimeSinceStartupAsDouble + 15;
+            while (house != null && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(house == null, Is.True);
+            yield return null;
+            var next = Object.FindFirstObjectByType<HouseObjectives>();
+            Assert.That(next.Difficulty.Difficulty, Is.EqualTo(HouseDifficulty.ExtraHard));
+            Assert.That(Camera.main.GetComponent<CameraFlashlight>().BatteryConsumption, Is.EqualTo(1.55f));
+        }
+
+        [UnityTest]
+        public IEnumerator PausedDiagnosticsQueuesARealPositionalKnockForResume()
+        {
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            var ui = player.Input.GetComponent<SandboxInputDemo>().SafeArea;
+            yield return Tap(Key.Escape);
+            var options = ui.Find("Developer settings");
+            Click(options, "Horror diagnostics");
+            Click(options.Find("Horror test controls"), "Knocking");
+            Assert.That(director.ActiveEvent, Is.Null);
+            yield return Tap(Key.Escape);
+            for (int i = 0; i < 75 && director.ActiveEvent == null; i++) yield return null;
+            Assert.That(director.ActiveEvent, Is.EqualTo(HorrorEventKind.Knock));
+            var voice = Object.FindFirstObjectByType<HouseAudio>().GetComponentsInChildren<AudioSource>()
+                .FirstOrDefault(source => source.isPlaying && source.outputAudioMixerGroup.name == "Horror");
+            Assert.That(voice, Is.Not.Null);
+            Assert.That(voice.spatialBlend, Is.EqualTo(1f));
+            Assert.That(voice.volume, Is.GreaterThan(.50f));
+        }
+
+        [UnityTest]
+        public IEnumerator FrontHallSilhouetteIsRegisteredAndVisibleFromTheGroundFloor()
+        {
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            var marker = GameObject.Find("Front hall apparition sightline").transform;
+            var figure = director.transform.Find("Front hall apparition").gameObject;
+            Assert.That(figure.activeSelf, Is.False);
+            yield return Walk(0, 3.5f);
+            LookAt(marker.position);
+            yield return null;
+            Assert.That(director.Preview(HorrorEventKind.Silhouette), Is.True);
+            Assert.That(figure.activeSelf, Is.True);
+            for (int i = 0; i < 75 && director.ActiveEvent != null; i++) yield return null;
+            Assert.That(director.ActiveEvent, Is.Null);
+            Assert.That(figure.activeSelf, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryOrdinaryRoomDoorCanOpenAndSlamFromFullAndPartialTravel()
+        {
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            director.AutomaticScares = false;
+            var cupboard = GameObject.Find("Wash cabinet door").GetComponent<HingedHouseDoor>();
+            Assert.That(director.PreviewRoomDoor(cupboard, true), Is.False, "Puzzle cabinet is excluded");
+            var doors = Object.FindObjectsByType<HingedHouseDoor>(FindObjectsSortMode.None)
+                .Where(door => door != cupboard).OrderBy(door => door.name);
+            Assert.That(doors.Count(), Is.EqualTo(7));
+            foreach (var door in doors)
+            {
+                var collider = door.GetComponent<BoxCollider>();
+                var closed = collider.bounds.center;
+                Assert.That(director.PreviewRoomDoor(door, false), Is.False, door.name + " closed");
+                Assert.That(director.PreviewRoomDoor(door, true), Is.True, door.name + " supernatural opening");
+                yield return FinishCue();
+                Assert.That(door.IsOpen && door.Opening, Is.True, door.name);
+                Assert.That(Vector3.Distance(collider.bounds.center, closed), Is.GreaterThan(.3f));
+                var blocker = new GameObject("Test doorway occupant");
+                blocker.transform.position = closed;
+                blocker.AddComponent<CharacterController>();
+                Physics.SyncTransforms();
+                Assert.That(director.PreviewRoomDoor(door, false), Is.False, door.name + " occupied");
+                Assert.That(door.IsOpen, Is.True);
+                Object.Destroy(blocker);
+                yield return null;
+                Assert.That(director.PreviewRoomDoor(door, false), Is.True, door.name + " full-open slam");
+                yield return FinishCue();
+                Assert.That(door.IsClosed && !door.Opening, Is.True, door.name);
+                Assert.That(Vector3.Distance(collider.bounds.center, closed), Is.LessThan(.02f));
+                door.RequestOpen(true);
+                yield return null;
+                Assert.That(!door.IsOpen && !door.IsClosed, Is.True, door.name + " partial");
+                Assert.That(director.PreviewRoomDoor(door, false), Is.True, door.name + " partial slam");
+                yield return FinishCue();
+                Assert.That(door.IsClosed, Is.True, door.name);
+                door.RequestOpen(true);
+                for (int frame = 0; frame < 24 && !door.IsOpen; frame++) yield return null;
+                Assert.That(door.IsOpen, Is.True, door.name + " normal reopening");
+                door.RequestOpen(false);
+                for (int frame = 0; frame < 24 && !door.IsClosed; frame++) yield return null;
+                Debug.Log($"Door verified: {door.name}, closed rejected, occupied rejected, full and partial slammed, reopened.");
+            }
+
+            IEnumerator FinishCue()
+            {
+                for (int frame = 0; frame < 150 && director.ActiveEvent != null; frame++) yield return null;
+                Assert.That(director.ActiveEvent, Is.Null);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator UpstairsSilhouettesAreVisibleInHallLandingDoorwayAndBedroom()
+        {
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            director.AutomaticScares = false;
+            var childDoor = GameObject.Find("Children's bedroom door").GetComponent<HingedHouseDoor>();
+            childDoor.RequestOpen(true);
+            for (int frame = 0; frame < 24 && !childDoor.IsOpen; frame++) yield return null;
+            var capsule = player.GetComponent<CharacterController>();
+            var labels = new[] { "West upper hall apparition", "West staircase landing apparition",
+                "Child bedroom doorway apparition", "Child bedroom interior apparition" };
+            foreach (string label in labels)
+            {
+                var marker = GameObject.Find(label).transform;
+                bool shown = false;
+                for (int distance = 3; distance <= 5 && !shown; distance++)
+                for (int azimuth = 0; azimuth < 16 && !shown; azimuth++)
+                {
+                    Vector3 expected = marker.position - Vector3.up * 1.24f +
+                        Quaternion.Euler(0, azimuth * 22.5f, 0) * Vector3.forward * distance;
+                    if (!NavMesh.SamplePosition(expected, out var spot, .4f, NavMesh.AllAreas) || spot.position.y < 3.35f)
+                        continue;
+                    capsule.enabled = false;
+                    player.transform.position = spot.position + Vector3.up * .06f;
+                    capsule.enabled = true;
+                    Physics.SyncTransforms();
+                    LookAt(marker.position);
+                    yield return null;
+                    shown = director.PreviewAt(HorrorEventKind.Silhouette, label);
+                }
+                Assert.That(shown, Is.True, label);
+                var figure = director.transform.Find(label + " figure").gameObject;
+                Assert.That(figure.activeSelf, Is.True, label);
+                Debug.Log($"Upper silhouette sightline verified: {label} from {Camera.main.transform.position}.");
+                if (System.Environment.GetEnvironmentVariable("BTS_CAPTURE_SCENES") == "1")
+                    SaveView(label);
+                for (int frame = 0; frame < 90 && director.ActiveEvent != null; frame++) yield return null;
+                Assert.That(figure.activeSelf, Is.False, label);
+            }
+
+            static void SaveView(string label)
+            {
+                string destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,
+                    "../Logs/HouseWideScares", label.Replace(' ', '-') + ".png"));
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));
+                var camera = Camera.main;
+                var target = RenderTexture.GetTemporary(960, 540, 24);
+                var previous = RenderTexture.active;
+                var previousTarget = camera.targetTexture;
+                var shot = new Texture2D(960, 540, TextureFormat.RGB24, false);
+                try
+                {
+                    camera.targetTexture = target;
+                    camera.Render();
+                    RenderTexture.active = target;
+                    shot.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+                    System.IO.File.WriteAllBytes(destination, shot.EncodeToPNG());
+                }
+                finally
+                {
+                    camera.targetTexture = previousTarget;
+                    RenderTexture.active = previous;
+                    RenderTexture.ReleaseTemporary(target);
+                    Object.Destroy(shot);
+                }
+            }
+        }
 
         [UnityTest]
         public IEnumerator LowLightingFallbackPreservesTheBeamWithoutActivatingTheFlashlight()
@@ -188,10 +379,56 @@ namespace BeyondTheSilence.Tests
         [UnityTest]
         public IEnumerator CompleteSeed6WithFuseInStudy() => CompleteSeed(6, false);
 
-        private IEnumerator CompleteSeed(int seed, bool verifyRestart)
+        [UnityTest]
+        public IEnumerator CompleteEasyRoute() => CompleteSeed(42, false, HouseDifficulty.Easy);
+
+        [UnityTest]
+        public IEnumerator CompleteHardRoute() => CompleteSeed(42, false, HouseDifficulty.Hard);
+
+        [UnityTest]
+        public IEnumerator CompleteExtraHardRoute() => CompleteSeed(42, false, HouseDifficulty.ExtraHard);
+
+        [UnityTest]
+        public IEnumerator ExtraHardFiveMinuteThreeFloorExploration() => CompleteSeed(42, false, HouseDifficulty.ExtraHard, true);
+
+        [UnityTest]
+        public IEnumerator ExtraHardFiveMinutesUpstairsIncludesStationaryListening()
         {
             void SeedScene(Scene scene, LoadSceneMode mode) =>
-                Object.FindFirstObjectByType<HouseObjectives>().Begin(seed);
+                Object.FindFirstObjectByType<HouseObjectives>().Begin(42, HouseDifficulty.ExtraHard);
+            SceneManager.sceneLoaded += SeedScene;
+            try { yield return SceneManager.LoadSceneAsync("Chapter01_House"); }
+            finally { SceneManager.sceneLoaded -= SeedScene; }
+            player = Object.FindFirstObjectByType<PlayerController>();
+            player.Input.SendMessage("OnApplicationFocus", true);
+            yield return null;
+            yield return ClimbDiningStair();
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            var successes = new List<(HorrorEventKind kind, float time)>();
+            float start = Time.time;
+            director.EventEnded += (kind, failed) => { if (!failed) successes.Add((kind, Time.time - start)); };
+            for (int frame = 0; frame < 3600; frame++) yield return null;
+            int stationary = successes.Count;
+            float deadline = start + 300;
+            while (Time.time < deadline)
+            {
+                yield return Walk(-6.6f, 6.15f);
+                yield return Walk(4.2f, 6.15f);
+                yield return Walk(4.2f, 2.65f);
+                yield return Walk(4.2f, 6.15f);
+            }
+            Debug.Log($"Upper-only Extra Hard: {successes.Count} completed, {stationary} while stationary. " +
+                string.Join(", ", successes.Select(entry => $"{entry.time:F1}s {entry.kind}")));
+            Assert.That(stationary, Is.GreaterThanOrEqualTo(3));
+            Assert.That(successes.Count, Is.GreaterThanOrEqualTo(9));
+            Assert.That(successes.Select(entry => entry.kind).Distinct().Count(), Is.GreaterThanOrEqualTo(3));
+        }
+
+        private IEnumerator CompleteSeed(int seed, bool verifyRestart, HouseDifficulty difficulty = HouseDifficulty.Medium,
+            bool extendedTour = false)
+        {
+            void SeedScene(Scene scene, LoadSceneMode mode) =>
+                Object.FindFirstObjectByType<HouseObjectives>().Begin(seed, difficulty);
             SceneManager.sceneLoaded += SeedScene;
             try
             {
@@ -206,14 +443,40 @@ namespace BeyondTheSilence.Tests
             for (int frame = 0; frame < 5; frame++) yield return null;
             var house = Object.FindFirstObjectByType<HouseObjectives>();
             Assert.That(house.RunSeed, Is.EqualTo(seed));
+            Assert.That(house.Difficulty.Difficulty, Is.EqualTo(difficulty));
             var heard = new HashSet<HouseCue>();
+            var scares = new List<HorrorEventKind>();
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            float firstScare = -1f;
+            float routeStarted = Time.time;
+            var completedScares = new List<(HorrorEventKind kind, float time, int floor)>();
+            director.EventEnded += (kind, failed) =>
+            {
+                if (!failed)
+                {
+                    float y = player.transform.position.y;
+                    completedScares.Add((kind, Time.time - routeStarted, y < -1 ? -1 : y > 2.8f ? 1 : 0));
+                }
+            };
+            director.EventStarted += cue =>
+            {
+                if (firstScare < 0) firstScare = Time.time - routeStarted;
+                scares.Add(cue);
+            };
             var audio = Object.FindFirstObjectByType<HouseAudio>();
             Assert.That(audio, Is.Not.Null);
             audio.CuePlayed += cue => heard.Add(cue);
             var interaction = Camera.main.GetComponent<PlayerInteraction>();
+            var supplies = Object.FindObjectsByType<HouseSupply>(FindObjectsSortMode.None);
+            Assert.That(supplies.Count(supply => supply.Type == HouseSupply.Kind.Battery),
+                Is.EqualTo(house.Difficulty.spareBatteries));
+            Assert.That(supplies.Count(supply => supply.Type == HouseSupply.Kind.FirstAid),
+                Is.EqualTo(house.Difficulty.firstAidKits));
+            Assert.That(interaction.Flashlight.BatteryConsumption, Is.EqualTo(house.Difficulty.batteryConsumption));
             var ui = player.Input.GetComponent<SandboxInputDemo>().SafeArea;
             var exit = GameObject.Find("Front exit").GetComponent<SlidingDoor>();
             var basement = GameObject.Find("Basement door").GetComponent<SlidingDoor>();
+            if (verifyRestart) yield return CheckUnpoweredScares();
 
             yield return Tap(Key.F);
             Assert.That(interaction.Flashlight.IsAvailable || interaction.Flashlight.IsOn, Is.False);
@@ -304,6 +567,12 @@ namespace BeyondTheSilence.Tests
             yield return Walk(0, 9);
 
             yield return ClimbDiningStair();
+            if (extendedTour)
+            {
+                yield return Walk(3, 6.15f);
+                yield return Walk(-8, 6.15f);
+                for (int frame = 0; frame < 2100; frame++) yield return null;
+            }
             yield return Walk(4.2f, 6.15f);
             yield return Walk(4.2f, 2.65f);
             yield return Use("Drawer front");
@@ -363,10 +632,19 @@ namespace BeyondTheSilence.Tests
             Assert.That(lens.sharedMaterial, Is.Not.SameAs(unpoweredLens));
             Assert.That(lens.sharedMaterial.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit"));
             Assert.That(GameObject.Find("Restored hall light").GetComponent<Light>().enabled, Is.True);
+            if (verifyRestart) yield return CheckPoweredScares(house, lens);
             yield return Use("Basement door");
             Assert.That(basement.IsOpen, Is.True);
             yield return Walk(0, 19.4f);
             Assert.That(player.transform.position.y, Is.EqualTo(-2.16f).Within(.12f));
+            if (extendedTour)
+            {
+                yield return Walk(-5.5f, 19.4f);
+                Aim(new Vector3(0, -2.16f, 19.4f));
+                float until = routeStarted + 293;
+                while (Time.time < until) yield return null;
+                yield return Walk(0, 19.4f);
+            }
             yield return Walk(5.5f, 19.4f);
             yield return Walk(5.5f, 24.35f);
             yield return Walk(0, 24.35f);
@@ -442,7 +720,28 @@ namespace BeyondTheSilence.Tests
             Assert.That(house.Completed, Is.True, $"Player stopped at {player.transform.position}.");
             Assert.That(player.transform.position.z, Is.LessThan(-1));
             Assert.That(ui.Find("House completion").gameObject.activeInHierarchy, Is.True);
-            Debug.Log($"House seed {seed} completed in {house.CompletionSeconds:F1} simulation seconds. Key {key}, fuse {fuse}.");
+            Debug.Log($"House {difficulty} seed {seed} completed in {house.CompletionSeconds:F1} simulation seconds. " +
+                $"Key {key}, fuse {fuse}, first scare {firstScare:F1}s, scares [{string.Join(", ", scares)}].");
+            if (seed == 42)
+            {
+                Assert.That(firstScare, Is.InRange(18, 90));
+                Assert.That(scares.Distinct().Count(), Is.GreaterThanOrEqualTo(difficulty == HouseDifficulty.Easy ? 1 : 2));
+            }
+            Debug.Log($"Route exposure {difficulty} seed {seed}: " + string.Join(", ",
+                completedScares.Select(entry => $"{entry.time:F1}s {entry.kind} floor={entry.floor}")));
+            if (extendedTour)
+            {
+                Assert.That(house.CompletionSeconds, Is.GreaterThan(300));
+                Assert.That(completedScares.Select(entry => entry.floor).Distinct().Count(), Is.EqualTo(3));
+                Assert.That(completedScares.Count, Is.GreaterThanOrEqualTo(10));
+            }
+            if (difficulty == HouseDifficulty.ExtraHard)
+            {
+                Assert.That(interaction.Flashlight.Charge, Is.Zero);
+                Assert.That(interaction.Flashlight.IsOn, Is.True);
+                Assert.That(Camera.main.GetComponent<Light>().range, Is.EqualTo(4.5f));
+                Assert.That(scares, Is.Not.Empty);
+            }
             Assert.That(heard, Is.SupersetOf(new[]
             {
                 HouseCue.WoodStep, HouseCue.ConcreteStep, HouseCue.Pickup, HouseCue.FlashlightOn,
@@ -463,6 +762,108 @@ namespace BeyondTheSilence.Tests
             Assert.That(newInteraction.Inventory.Count, Is.Zero);
             Assert.That(newInteraction.Flashlight.IsAvailable, Is.False);
             Assert.That(GameObject.Find("Basement key"), Is.Not.Null);
+        }
+
+        private IEnumerator CheckUnpoweredScares()
+        {
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            var door = GameObject.Find("Ground bathroom door").GetComponent<HingedHouseDoor>();
+            var cues = new HashSet<HouseCue>();
+            var audio = Object.FindFirstObjectByType<HouseAudio>();
+            audio.CuePlayed += Collect;
+            try
+            {
+                Assert.That(director.Preview(HorrorEventKind.Flicker, false), Is.False);
+                Assert.That(director.Preview(HorrorEventKind.Blackout, false), Is.False);
+                Assert.That(director.PreviewAt(HorrorEventKind.Flicker, "industrial_wall_sconce_bulb_diff_1k", false), Is.False);
+                Aim(Camera.main.transform.position - Vector3.forward * 6);
+                yield return null;
+                Assert.That(director.Preview(HorrorEventKind.Silhouette), Is.False,
+                    "An out-of-view silhouette should fail the normal view gate.");
+                door.RequestOpen(true);
+                for (int frame = 0; frame < 24 && !door.IsOpen; frame++) yield return null;
+                foreach (var kind in new[] { HorrorEventKind.DoorSlam, HorrorEventKind.DoorMovement, HorrorEventKind.Knock,
+                    HorrorEventKind.DistantFootsteps, HorrorEventKind.Whisper, HorrorEventKind.MovingDecoration,
+                    HorrorEventKind.MetalDisturbance, HorrorEventKind.Silhouette })
+                {
+                    Assert.That(director.Preview(kind, false), Is.True, kind.ToString());
+                    Assert.That(director.ActiveEvent, Is.EqualTo(kind));
+                    Assert.That(director.Preview(HorrorEventKind.Knock, false), Is.False, "An active event suppresses overlap.");
+                    if (kind == HorrorEventKind.DoorSlam)
+                    {
+                        for (int frame = 0; director.ActiveEvent != null && frame < 60; frame++) yield return null;
+                        Assert.That(cues, Does.Contain(HouseCue.Slam));
+                        Assert.That(door.IsClosed, Is.True);
+                    }
+                    else
+                    {
+                        director.SendMessage("OnApplicationPause", true);
+                        Assert.That(director.Preview(HorrorEventKind.Knock, false), Is.False);
+                        director.SendMessage("OnApplicationPause", false);
+                    }
+                    Assert.That(director.ActiveEvent, Is.Null);
+                }
+                Assert.That(cues, Is.SupersetOf(new[] { HouseCue.Slam, HouseCue.DoorOpen, HouseCue.Knock,
+                    HouseCue.DistantSteps, HouseCue.Whisper, HouseCue.FloorCreak, HouseCue.MetalScrape, HouseCue.Presence }));
+                Assert.That(director.Preview(HorrorEventKind.Whisper, false), Is.True);
+                director.SetEnemyPresence(.75f);
+                director.SetChaseActive(true, door.transform.position);
+                Assert.That(director.ActiveEvent, Is.Null);
+                Assert.That(director.Preview(HorrorEventKind.Whisper, false), Is.False);
+                Assert.That(cues, Does.Contain(HouseCue.Chase));
+                director.SetEnemyPresence(0);
+                director.SetChaseActive(false, door.transform.position);
+            }
+            finally { audio.CuePlayed -= Collect; }
+
+            void Collect(HouseCue cue) => cues.Add(cue);
+        }
+
+        private IEnumerator CheckPoweredScares(HouseObjectives house, MeshRenderer lens)
+        {
+            var director = Object.FindFirstObjectByType<HorrorDirector>();
+            var lamp = GameObject.Find("Restored hall light").GetComponent<Light>();
+            var beam = Camera.main.GetComponent<Light>();
+            bool beamEnabled = beam.enabled;
+            float original = lamp.intensity;
+            var lit = lens.sharedMaterial;
+            Assert.That(director.Preview(HorrorEventKind.Flicker, false), Is.True);
+            for (int frame = 0; frame < 16; frame++) yield return null;
+            Assert.That(lamp.intensity, Is.LessThan(original));
+            Assert.That(lens.sharedMaterial, Is.SameAs(lit));
+            director.ReducedFlashing = true;
+            Assert.That(director.ActiveEvent, Is.Null);
+            Assert.That(lamp.intensity, Is.EqualTo(original));
+            Assert.That(director.Preview(HorrorEventKind.Blackout, false), Is.False);
+            director.ReducedFlashing = false;
+            Assert.That(director.Preview(HorrorEventKind.Blackout, false), Is.True);
+            for (int frame = 0; frame < 30; frame++) yield return null;
+            Assert.That(lamp.intensity, Is.EqualTo(0));
+            Assert.That(lens.sharedMaterial, Is.Not.SameAs(lit));
+            yield return Tap(Key.Escape);
+            Assert.That(director.ActiveEvent, Is.Null);
+            Assert.That(lamp.intensity, Is.EqualTo(original));
+            Assert.That(lens.sharedMaterial, Is.SameAs(lit));
+            Assert.That(director.Preview(HorrorEventKind.Flicker, false), Is.False);
+            yield return Tap(Key.Escape);
+            Assert.That(director.Preview(HorrorEventKind.Blackout, false), Is.True);
+            for (int frame = 0; director.ActiveEvent != null && frame < 130; frame++) yield return null;
+            Assert.That(director.ActiveEvent, Is.Null);
+            Assert.That(house.PowerRestored && lamp.enabled, Is.True);
+            Assert.That(lamp.intensity, Is.EqualTo(original));
+            Assert.That(lens.sharedMaterial, Is.SameAs(lit));
+            Assert.That(beam.enabled, Is.EqualTo(beamEnabled));
+            var sconce = GameObject.Find("Upper landing aged sconce").GetComponentsInChildren<MeshRenderer>()
+                .Single(renderer => renderer.name == "industrial_wall_sconce_bulb_diff_1k");
+            var resting = sconce.sharedMaterial;
+            Assert.That(director.PreviewAt(HorrorEventKind.Flicker, sconce.name, false), Is.True);
+            for (int frame = 0; frame < 20; frame++) yield return null;
+            Assert.That(sconce.sharedMaterial, Is.Not.SameAs(resting));
+            Assert.That(lamp.intensity, Is.EqualTo(original));
+            director.ReducedFlashing = true;
+            Assert.That(sconce.sharedMaterial, Is.SameAs(resting));
+            Assert.That(director.ActiveEvent, Is.Null);
+            director.ReducedFlashing = false;
         }
 
         private string pageDigit;

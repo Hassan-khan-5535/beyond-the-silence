@@ -47,3 +47,17 @@ On the Redmi, check the restored pendant and both graphics presets during a full
 Use a fresh run with headphones, then repeat representative rooms on the phone speaker. Check wood, tile and concrete at normal and sprint pace and while crouching. Listen for the fatigue breathing and pulse, and verify that the electrical hum begins only after the breaker sequence. Use both stairs to assess the floor crossfades. Check that the ray-tested muffling opens up after passing a closed door.
 
 Run the Android-target project validator and the full Edit Mode and Play Mode suites. Verify the five seeded escape routes and the route's cue assertions. Verify the in-game sliders, foreground and pause behavior, offline playback, and a complete physical escape with frame timing on the Redmi Note 9S. [Audio verification notes](docs/HOUSE_AUDIO.md#physical-listening-checks)
+
+## Horror Director and difficulty acceptance
+
+Run the project validator and both Unity suites against the Android target. Verify the five established Medium routes plus at least one complete seeded route on each other difficulty. Compare the original scene component records, all 55 stable IDs and the baked navigation asset against the accepted checkpoint.
+
+Verify deterministic selection with matching seed and inputs, variation across seeds, profile pacing, eligibility and recovery. Exercise all ten event types. Confirm that there is only one active scare, that a chase or inspection can interrupt one, that both electrical events require power and that interruption or normal completion restores the pendant. Test reduced flashing and check that the flashlight works throughout.
+
+On the Redmi Note 9S, verify the developer selector and capture sustained presentation timing while exploring all three floors, including a scare under Standard and Low. Record the APK size, thermal state, relevant lifecycle behavior and any unverified event or phone interaction. [Scare and difficulty guide](docs/HOUSE_HORROR.md)
+
+For physical scare tuning, compare the same opening route on all four profiles and retain timestamped triggered and completed logs alongside what the player actually heard and saw. Exercise the ten individual preview controls separately from natural pacing. Check the persisted highlight, the active and next-run labels, and profile application after choosing **Start new test run**. Record Android launch-preview results separately from a player-controlled walkthrough.
+
+Run separate five-minute Extra Hard passes for all three floors and for upstairs alone, including stationary listening. Record cooldown targets, successful start intervals, site names, floors, and rejection reasons. Test all seven room doors from fully open, partly open and closed positions. Repeat with an occupied sweep and confirm the collider and navigation obstacle follow the real leaf. Check upstairs hallway, landing, bedroom doorway and interior silhouette sightlines, plus the powered lamp and reduced-flashing safeguards.
+
+To capture the four upstairs verification views, run the focused Play Mode test `UpstairsSilhouettesAreVisibleInHallLandingDoorwayAndBedroom` with `BTS_CAPTURE_SCENES=1`. Keep screenshot rendering separate from synthetic touch tests. The PNGs are written to the ignored Unity logs directory.

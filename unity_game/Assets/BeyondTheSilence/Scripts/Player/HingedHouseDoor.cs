@@ -6,6 +6,7 @@ namespace BeyondTheSilence.Player
 {
     public sealed class HingedHouseDoor : InteractionTarget
     {
+        internal enum ScareResult { Idle, Moving, Arrived, Blocked }
         [SerializeField] private string stableId;
         [SerializeField] private BoxCollider leaf;
         [SerializeField] private NavMeshObstacle closedObstacle;
@@ -17,8 +18,12 @@ namespace BeyondTheSilence.Player
         private bool opening;
         private bool blocked;
         private CharacterController actor;
+        private bool previousOpening;
+        internal ScareResult ScareMotion { get; private set; }
+        internal Vector3 SoundPosition => leaf.bounds.center;
 
         public bool IsOpen => Mathf.Abs(angle) >= Mathf.Abs(openAngle) - .1f;
+        public bool IsClosed => !opening && Mathf.Abs(angle) < .1f;
         public bool Opening => opening;
         public event Action<bool> MotionStarted;
 
@@ -40,6 +45,7 @@ namespace BeyondTheSilence.Player
 
         public void RequestOpen(bool open)
         {
+            if (ScareMotion == ScareResult.Moving) ScareMotion = ScareResult.Blocked;
             if (opening == open) return;
             opening = open;
             blocked = false;
@@ -48,12 +54,49 @@ namespace BeyondTheSilence.Player
                 leaf ? leaf.bounds.center : transform.position);
         }
 
+        internal bool CanScareStart(bool open) => isActiveAndEnabled && leaf && ScareMotion != ScareResult.Moving &&
+            (open ? IsClosed : Mathf.Abs(angle) >= 2f);
+
+        private bool CanScareMove(bool open)
+        {
+            if (!CanScareStart(open)) return false;
+            float target = open ? openAngle : 0;
+            float cursor = angle;
+            do
+            {
+                cursor = Mathf.MoveTowards(cursor, target, 9);
+                if (WouldBlock(Quaternion.Euler(0, cursor, 0), .12f)) return false;
+            } while (cursor != target);
+            return true;
+        }
+
+        internal bool TryScareMove(bool open)
+        {
+            if (!CanScareMove(open)) return false;
+            previousOpening = opening || !IsClosed;
+            if (open) swingAngle = openAngle;
+            opening = open;
+            blocked = false;
+            ScareMotion = ScareResult.Moving;
+            MotionStarted?.Invoke(open);
+            return true;
+        }
+
+        internal void CancelScareMove()
+        {
+            if (ScareMotion != ScareResult.Moving) return;
+            ScareMotion = ScareResult.Blocked;
+            opening = previousOpening;
+        }
+
         private void Update()
         {
             float target = opening ? swingAngle : 0;
             if (angle == target) return;
 
-            float next = Mathf.MoveTowards(angle, target, 285 * Time.deltaTime);
+            bool supernatural = ScareMotion == ScareResult.Moving;
+            float speed = supernatural ? (opening ? 120f : 680f) : 285f;
+            float next = Mathf.MoveTowards(angle, target, speed * Time.deltaTime);
             // Subdivide slow frames so a thin moving leaf cannot sweep through the capsule.
             while (angle != next)
             {
@@ -61,7 +104,8 @@ namespace BeyondTheSilence.Player
                 var rotation = Quaternion.Euler(0, step, 0);
                 if (leaf != null && WouldBlock(rotation))
                 {
-                    if (!opening) RequestOpen(true);
+                    if (supernatural) CancelScareMove();
+                    else if (!opening) RequestOpen(true);
                     else blocked = true;
                     break;
                 }
@@ -71,14 +115,17 @@ namespace BeyondTheSilence.Player
             }
             if (closedObstacle != null)
                 closedObstacle.enabled = Mathf.Abs(angle) < 70;
+            if (supernatural && ScareMotion == ScareResult.Moving && angle == target)
+                ScareMotion = ScareResult.Arrived;
         }
 
-        private bool WouldBlock(Quaternion rotation)
+        private bool WouldBlock(Quaternion rotation, float margin = .04f)
         {
             var center = transform.parent.TransformPoint(transform.localPosition + rotation * leaf.center);
             var worldRotation = transform.parent.rotation * rotation;
-            int count = Physics.OverlapBoxNonAlloc(center, leaf.size * .5f + Vector3.one * .04f,
+            int count = Physics.OverlapBoxNonAlloc(center, leaf.size * .5f + Vector3.one * margin,
                 occupants, worldRotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (count == occupants.Length) return true;
             for (int i = 0; i < count; i++)
                 if ((actor != null && occupants[i] == actor) || occupants[i] is CharacterController)
                     return true;
